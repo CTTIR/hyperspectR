@@ -25,6 +25,7 @@ Useful links:
 Authors:
 \itemize{
   \item R. Heller \email{raban.heller@charite.de}
+  \item V. Forstmeier
 }
 
 }
