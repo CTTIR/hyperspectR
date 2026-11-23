@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-clinical.R
 \name{hs_plot_index}
 \alias{hs_plot_index}
-\title{Plot Index Map with Clinical Color Scale}
+\title{Plot Index Map with Clinical Colour Scale}
 \usage{
 hs_plot_index(
   index_matrix,
@@ -13,7 +13,8 @@ hs_plot_index(
 )
 }
 \arguments{
-\item{index_matrix}{Numeric matrix (rows x cols) from an index function.}
+\item{index_matrix}{Numeric matrix (rows x cols) from an index function. A
+logical matrix is drawn as 0/1.}
 
 \item{title}{Character. Map title (e.g., "StO2 (\%)"). Default \code{""}.}
 
@@ -21,7 +22,8 @@ hs_plot_index(
 \code{"perfusion"} (viridis), \code{"hemoglobin"} (magma), \code{"water"} (mako).
 Default \code{"sto2"}.}
 
-\item{range}{Numeric vector of length 2. Display range. Default \code{NULL} (data range).}
+\item{range}{Numeric vector of length 2. Display range. Default \code{NULL} (data
+range). An \code{NA} entry takes that limit from the data.}
 
 \item{mask}{Logical matrix. Pixels to mask (FALSE = masked). Default \code{NULL}.}
 }
@@ -29,8 +31,8 @@ Default \code{"sto2"}.}
 A \link[ggplot2:ggplot]{ggplot2::ggplot} object.
 }
 \description{
-Displays a single tissue index as a pseudocolor spatial map with
-color scales selected for research visualization.
+Displays a single tissue index as a pseudocolour spatial map with
+colour scales selected for research visualization.
 }
 \examples{
 cube <- hs_example_cube()

@@ -26,6 +26,13 @@
 #' result <- hs_sam(cube, em, threshold = 0.5)
 #' table(result$class_map)
 #'
+#' @references
+#' Kruse, F. A., Lefkoff, A. B., Boardman, J. W., Heidebrecht, K. B.,
+#' Shapiro, A. T., Barloon, P. J. and Goetz, A. F. H. (1993). The spectral
+#' image processing system (SIPS): interactive visualization and analysis of
+#' imaging spectrometer data. *Remote Sensing of Environment*, 44(2-3),
+#' 145-163. `doi:10.1016/0034-4257(93)90013-N`
+#'
 #' @export
 hs_sam <- function(cube, endmembers, threshold = 0.1) {
   .validate_cube(cube)
@@ -68,11 +75,18 @@ hs_sam <- function(cube, endmembers, threshold = 0.1) {
                                  sqrt(rowSums(combined^2)))
   }
 
-  class_vec <- rep(NA_character_, nrow(pixel_mat))
-  for (i in which(valid)) {
-    closest <- which.min(angle_mat[i, ])
-    class_vec[i] <- if (angle_mat[i, closest] <= threshold) class_names[closest] else "unclassified"
+  # Smallest angle per pixel, first endmember winning ties (as which.min()).
+  smallest <- rep(Inf, nrow(pixel_mat))
+  closest <- rep(NA_integer_, nrow(pixel_mat))
+  for (e in seq_len(n_em)) {
+    better <- valid & angle_mat[, e] < smallest
+    smallest[better] <- angle_mat[better, e]
+    closest[better] <- e
   }
+  class_vec <- rep(NA_character_, nrow(pixel_mat))
+  assigned <- !is.na(closest)
+  class_vec[assigned] <- ifelse(smallest[assigned] <= threshold,
+                                class_names[closest[assigned]], "unclassified")
 
   class_map <- matrix(class_vec, nrow = d[1], ncol = d[2])
   angle_map <- array(angle_mat, dim = c(d[1], d[2], n_em))
@@ -99,12 +113,12 @@ hs_sam <- function(cube, endmembers, threshold = 0.1) {
 
 #' SVM Pixel Classification
 #'
-#' Trains a Support Vector Machine on labeled pixels and classifies all pixels.
+#' Trains a Support Vector Machine on labelled pixels and classifies all pixels.
 #' Requires the `e1071` package.
 #'
 #' @param cube An [hsi_cube] object.
 #' @param training_labels Character or factor matrix (same spatial dims as cube)
-#'   with class labels. `NA` for unlabeled pixels.
+#'   with class labels. `NA` for unlabelled pixels.
 #' @param training_mask Logical matrix. Alternative to NA in labels. Default `NULL`.
 #' @param kernel Character. SVM kernel: `"radial"` (default), `"linear"`, `"polynomial"`.
 #' @param cost Numeric. Cost parameter. Default `10`.
@@ -176,12 +190,12 @@ hs_classify_svm <- function(cube, training_labels, training_mask = NULL,
 
 #' Random Forest Pixel Classification
 #'
-#' Trains a random forest on labeled pixels and classifies all pixels.
+#' Trains a random forest on labelled pixels and classifies all pixels.
 #' Requires the `ranger` package.
 #'
 #' @param cube An [hsi_cube] object.
 #' @param training_labels Character or factor matrix with class labels.
-#'   `NA` for unlabeled pixels.
+#'   `NA` for unlabelled pixels.
 #' @param training_mask Logical matrix. Default `NULL`.
 #' @param num.trees Integer. Number of trees. Default `500`.
 #' @param mtry Integer. Variables per split. Default `NULL` (auto).
@@ -291,7 +305,7 @@ hs_endmembers <- function(cube, pixels, labels = NULL) {
   }
 
   rownames(em) <- labels
-  colnames(em) <- paste0("band_", round(cube$wavelengths))
+  colnames(em) <- .band_labels(cube$wavelengths)
   em
 }
 

@@ -1,6 +1,6 @@
 #' Research HSI Panel Display
 #'
-#' Displays RGB, fitted hemoglobin fraction and dimensionless band ratios.
+#' Displays RGB, fitted haemoglobin fraction and dimensionless band ratios.
 #' These research outputs are not equivalent to vendor clinical indices.
 #'
 #' @param cube An [hsi_cube] object with reflectance data.
@@ -9,7 +9,10 @@
 #'   permit.
 #' @param mask_background Logical. Mask non-tissue pixels. Default `TRUE`.
 #' @param threshold Numeric. Masking threshold on mean reflectance. Default `0.05`.
-#' @param ncol Integer. Number of panel columns. Default `NULL` (auto).
+#' @param ncol Integer. Number of panel columns. Default `NULL` arranges the
+#'   panels in a near-square grid (`ceiling(sqrt(n))` columns, so two columns
+#'   for the default four panels). Supply `ncol = 4` with a wide device for a
+#'   single row.
 #'
 #' @return A `patchwork` composite [ggplot2::ggplot] object.
 #'
@@ -66,7 +69,14 @@ hs_plot_clinical <- function(cube, indices = c("sto2", "npi", "thi"),
     )
   }
 
-  if (is.null(ncol)) ncol <- min(length(plots), 4L)
+  # A near-square grid keeps panel titles and colour bars legible on a default
+  # 7 inch device; four panels in one row overlapped there.
+  if (is.null(ncol)) {
+    ncol <- ceiling(sqrt(length(plots)))
+  } else if (!is.numeric(ncol) || length(ncol) != 1L || !is.finite(ncol) ||
+             ncol < 1 || ncol != as.integer(ncol)) {
+    cli::cli_abort("{.arg ncol} must be a positive integer.")
+  }
 
   patchwork::wrap_plots(plots, ncol = ncol) +
     patchwork::plot_annotation(
@@ -78,17 +88,19 @@ hs_plot_clinical <- function(cube, indices = c("sto2", "npi", "thi"),
     )
 }
 
-#' Plot Index Map with Clinical Color Scale
+#' Plot Index Map with Clinical Colour Scale
 #'
-#' Displays a single tissue index as a pseudocolor spatial map with
-#' color scales selected for research visualization.
+#' Displays a single tissue index as a pseudocolour spatial map with
+#' colour scales selected for research visualization.
 #'
-#' @param index_matrix Numeric matrix (rows x cols) from an index function.
+#' @param index_matrix Numeric matrix (rows x cols) from an index function. A
+#'   logical matrix is drawn as 0/1.
 #' @param title Character. Map title (e.g., "StO2 (%)"). Default `""`.
 #' @param palette Character. `"sto2"` (blue-red diverging),
 #'   `"perfusion"` (viridis), `"hemoglobin"` (magma), `"water"` (mako).
 #'   Default `"sto2"`.
-#' @param range Numeric vector of length 2. Display range. Default `NULL` (data range).
+#' @param range Numeric vector of length 2. Display range. Default `NULL` (data
+#'   range). An `NA` entry takes that limit from the data.
 #' @param mask Logical matrix. Pixels to mask (FALSE = masked). Default `NULL`.
 #'
 #' @return A [ggplot2::ggplot] object.
@@ -101,8 +113,22 @@ hs_plot_clinical <- function(cube, indices = c("sto2", "npi", "thi"),
 #' @export
 hs_plot_index <- function(index_matrix, title = "", palette = "sto2",
                           range = NULL, mask = NULL) {
-  if (!is.matrix(index_matrix)) {
+  # Logical matrices (a mask, or an all-NA matrix built with `matrix(NA, ...)`)
+  # have always been accepted and are drawn as 0/1.
+  if (is.matrix(index_matrix) && is.logical(index_matrix)) storage.mode(index_matrix) <- "double"
+  if (!is.matrix(index_matrix) || !is.numeric(index_matrix) || any(dim(index_matrix) == 0L)) {
     cli::cli_abort("{.arg index_matrix} must be a numeric matrix.")
+  }
+  if (!is.null(range)) {
+    if (is.logical(range) && all(is.na(range))) range <- as.numeric(range)
+    if (!is.numeric(range) || length(range) != 2L || any(is.infinite(range))) {
+      cli::cli_abort(
+        "{.arg range} must be two numbers; use {.code NA} for a limit taken from the data."
+      )
+    }
+    # ggplot2 orders reversed limits itself; do it here so that the squished
+    # values and the color bar always agree.
+    if (!anyNA(range) && range[1] > range[2]) range <- rev(range)
   }
 
   if (!is.null(mask)) {
@@ -133,7 +159,7 @@ hs_plot_index <- function(index_matrix, title = "", palette = "sto2",
 #' @importFrom scales squish
 NULL
 
-#' Get Clinical Color Palette
+#' Get Clinical Colour Palette
 #' @noRd
 .clinical_palette <- function(palette) {
   switch(palette,

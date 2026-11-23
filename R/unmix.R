@@ -28,6 +28,11 @@
 #' result <- hs_unmix_nnls(cube, em)
 #' dim(result$abundances)
 #'
+#' @references
+#' Lawson, C. L. and Hanson, R. J. (1995). *Solving Least Squares Problems*
+#' (chapter 23, non-negative least squares). Society for Industrial and
+#' Applied Mathematics. `doi:10.1137/1.9781611971217`
+#'
 #' @export
 hs_unmix_nnls <- function(cube, endmembers, sum_to_one = FALSE,
                           backend = c("builtin", "nnls"), keep_residuals = TRUE,
@@ -131,7 +136,7 @@ hs_unmix_nnls <- function(cube, endmembers, sum_to_one = FALSE,
 #'
 #' Fits decadic absorbance to reference extinction coefficients with NNLS.
 #' Without a known optical pathlength, coefficients are concentration-pathlength
-#' products. The hemoglobin fraction is a research model estimate; diffuse tissue
+#' products. The haemoglobin fraction is a research model estimate; diffuse tissue
 #' scattering and camera response can bias it.
 #'
 #' @param cube An [hsi_cube] object with an explicit reflectance or absorbance domain.
@@ -142,7 +147,7 @@ hs_unmix_nnls <- function(cube, endmembers, sum_to_one = FALSE,
 #' @param input `"auto"` reads the declared processing mode, or explicitly
 #'   specify `"reflectance"` or `"absorbance"`. Values never determine the domain.
 #' @param pathlength_cm Positive scalar optical pathlength, or NULL (unknown).
-#' @param response `"point"` (default) samples band centers; `"gaussian"`
+#' @param response `"point"` (default) samples band centres; `"gaussian"`
 #'   integrates reference coefficients using cube FWHM as Gaussian widths.
 #' @param keep_residuals Logical. Retain spectral residuals. Default FALSE.
 #' @return A list with class `"hsi_chromophore_fit"`:

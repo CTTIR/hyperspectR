@@ -15,11 +15,15 @@ hs_plot_spectra(cube, pixels = "mean", n = 100L, show_sd = TRUE)
 
 \item{n}{Integer. Number of random spectra if \code{pixels = "random"}. Default \code{100}.}
 
-\item{show_sd}{Logical. Show mean +/- SD ribbon. Default \code{TRUE} when
-\code{pixels = "mean"}.}
+\item{show_sd}{Logical. Show the mean +/- SD ribbon. Default \code{TRUE}; used
+only when \code{pixels = "mean"}.}
 }
 \value{
-A \link[ggplot2:ggplot]{ggplot2::ggplot} object.
+A \link[ggplot2:ggplot]{ggplot2::ggplot} object. The value axis is labelled with the
+cube's processing mode (for example "Reflectance"). Spectra of selected
+pixels are drawn in the colour-blind-safe Okabe-Ito palette for up to
+eight pixels and in viridis colours beyond that, with the legend in the
+order the pixels were supplied.
 }
 \description{
 Displays spectral profiles from an HSI cube. Can show mean spectrum,
@@ -28,5 +32,6 @@ random pixel spectra, or spectra from specific pixel locations.
 \examples{
 cube <- hs_example_cube()
 hs_plot_spectra(cube)
+hs_plot_spectra(cube, pixels = data.frame(x = c(5, 25), y = c(5, 25)))
 
 }

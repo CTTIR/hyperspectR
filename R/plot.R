@@ -45,14 +45,19 @@ autoplot.hsi_cube <- function(object, type = c("rgb", "band", "spectra"),
 #'   `"random"` for random pixel sample, or a data.frame with columns
 #'   `x` and `y`. Default `"mean"`.
 #' @param n Integer. Number of random spectra if `pixels = "random"`. Default `100`.
-#' @param show_sd Logical. Show mean +/- SD ribbon. Default `TRUE` when
-#'   `pixels = "mean"`.
+#' @param show_sd Logical. Show the mean +/- SD ribbon. Default `TRUE`; used
+#'   only when `pixels = "mean"`.
 #'
-#' @return A [ggplot2::ggplot] object.
+#' @return A [ggplot2::ggplot] object. The value axis is labelled with the
+#'   cube's processing mode (for example "Reflectance"). Spectra of selected
+#'   pixels are drawn in the colour-blind-safe Okabe-Ito palette for up to
+#'   eight pixels and in viridis colours beyond that, with the legend in the
+#'   order the pixels were supplied.
 #'
 #' @examples
 #' cube <- hs_example_cube()
 #' hs_plot_spectra(cube)
+#' hs_plot_spectra(cube, pixels = data.frame(x = c(5, 25), y = c(5, 25)))
 #'
 #' @export
 hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
@@ -61,6 +66,16 @@ hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
 
   d <- dim(cube$data)
   wl <- cube$wavelengths
+
+  if (is.character(pixels) &&
+      (length(pixels) != 1L || !pixels %in% c("mean", "random"))) {
+    cli::cli_abort("{.arg pixels} must be 'mean', 'random', or a data.frame with x/y columns.")
+  }
+  if (length(show_sd) != 1L || !(is.logical(show_sd) || is.numeric(show_sd)) ||
+      is.na(show_sd)) {
+    cli::cli_abort("{.arg show_sd} must be TRUE or FALSE.")
+  }
+  show_sd <- as.logical(show_sd)
 
   if (is.character(pixels) && pixels == "mean") {
     pixel_mat <- .pixel_matrix(cube)
@@ -86,7 +101,7 @@ hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
 
     p <- p +
       ggplot2::geom_line(color = "#2E86AB", linewidth = 0.8) +
-      ggplot2::labs(x = if (identical(cube$metadata$wavelengths_known, FALSE)) "Band index" else "Wavelength (nm)", y = cube$metadata$processing_mode %||% "Spectral value",
+      ggplot2::labs(x = .wavelength_label(cube), y = .value_label(cube),
                     title = "Mean Spectrum") +
       theme_hsi()
 
@@ -115,7 +130,7 @@ hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
     p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$wavelength, y = .data$value,
                                            group = .data$pixel_id)) +
       ggplot2::geom_line(alpha = 0.2, color = "#2E86AB") +
-      ggplot2::labs(x = if (identical(cube$metadata$wavelengths_known, FALSE)) "Band index" else "Wavelength (nm)", y = cube$metadata$processing_mode %||% "Spectral value",
+      ggplot2::labs(x = .wavelength_label(cube), y = .value_label(cube),
                     title = paste(n, "Random Spectra")) +
       theme_hsi()
 
@@ -133,12 +148,15 @@ hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
         )
       }
       df <- do.call(rbind, specs)
+      # Keep the legend in the order the pixels were supplied.
+      df$pixel_id <- factor(df$pixel_id, levels = unique(df$pixel_id))
 
       p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$wavelength, y = .data$value,
                                              color = .data$pixel_id)) +
         ggplot2::geom_line(linewidth = 0.8) +
-        ggplot2::labs(x = if (identical(cube$metadata$wavelengths_known, FALSE)) "Band index" else "Wavelength (nm)", y = cube$metadata$processing_mode %||% "Spectral value",
-                      title = "Pixel Spectra", color = "Pixel") +
+        ggplot2::scale_color_manual(values = .qualitative_colors(nlevels(df$pixel_id))) +
+        ggplot2::labs(x = .wavelength_label(cube), y = .value_label(cube),
+                      title = "Pixel Spectra", color = "Pixel (x,y)") +
         theme_hsi()
     } else {
       cli::cli_abort("{.arg pixels} must be 'mean', 'random', or a data.frame with x/y columns.")
@@ -150,15 +168,18 @@ hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
 
 #' Plot Single-Band Spatial Image
 #'
-#' Displays a single spectral band as a spatial image using a pseudocolor palette.
+#' Displays a single spectral band as a spatial image using a pseudocolour palette.
 #'
 #' @param cube An [hsi_cube] object.
-#' @param wavelength Numeric. Center wavelength to display (nearest band selected).
+#' @param wavelength Numeric. Centre wavelength to display (nearest band selected).
 #'   Default `NULL`.
 #' @param band Integer. Band index. Alternative to `wavelength`. Default `NULL`.
-#' @param palette Character. Color palette name. Default `"viridis"`.
+#' @param palette Character. Colour palette name: `"viridis"` (default),
+#'   `"magma"`, `"inferno"` or `"plasma"`. Any other name falls back to
+#'   `"viridis"`.
 #'
-#' @return A [ggplot2::ggplot] object using [ggplot2::geom_raster()].
+#' @return A [ggplot2::ggplot] object using [ggplot2::geom_raster()]. Masked
+#'   and nonfinite pixels are drawn in grey.
 #'
 #' @examples
 #' cube <- hs_example_cube()
@@ -175,15 +196,19 @@ hs_plot_image <- function(cube, wavelength = NULL, band = NULL,
 
   if (!is.null(wavelength)) {
     .require_wavelengths(cube)
+    if (!is.numeric(wavelength)) cli::cli_abort("Target wavelength must be a finite scalar.")
     band <- .band_index(cube$wavelengths, wavelength)
     actual_wl <- round(cube$wavelengths[band])
     title <- paste0("Band at ", actual_wl, " nm")
   } else {
+    if (!is.numeric(band) || length(band) != 1L || !is.finite(band) ||
+        band != as.integer(band) || band < 1L || band > dim(cube$data)[3]) {
+      cli::cli_abort("Band must be a valid band index.")
+    }
     actual_wl <- round(cube$wavelengths[band])
     title <- if (identical(cube$metadata$wavelengths_known, FALSE)) paste0("Band ", band, " (wavelength unknown)") else paste0("Band ", band, " (", actual_wl, " nm)")
   }
 
-  if (length(band) != 1L || !is.finite(band) || band != as.integer(band) || band < 1L || band > dim(cube$data)[3]) cli::cli_abort("Band must be a valid band index.")
   img <- .band_matrix(cube, band)
   d <- dim(img)
 
@@ -209,11 +234,11 @@ hs_plot_image <- function(cube, wavelength = NULL, band = NULL,
 
 #' Synthesize RGB Image from Spectral Cube
 #'
-#' Creates a pseudo-color RGB composite by mapping three wavelength bands
+#' Creates a pseudo-colour RGB composite by mapping three wavelength bands
 #' to the red, green, and blue channels.
 #'
 #' @param cube An [hsi_cube] object.
-#' @param r,g,b Numeric. Center wavelengths for R, G, B channels.
+#' @param r,g,b Numeric. Centre wavelengths for R, G, B channels.
 #'   Defaults: r=640, g=550, b=460.
 #' @param stretch Character. Histogram stretch: `"linear"` (default), `"none"`.
 #'

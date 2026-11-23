@@ -6,7 +6,7 @@
 #'
 #' @param cube An [hsi_cube] object.
 #' @param n_components Integer. Number of components to retain. Default `5`.
-#' @param center Logical. Center bands before PCA. Default `TRUE`.
+#' @param center Logical. Centre bands before PCA. Default `TRUE`.
 #' @param scale Logical. Scale bands to unit variance. Default `FALSE`.
 #'
 #' @return A list with class `"hsi_pca"`:
@@ -14,7 +14,7 @@
 #'   \item{scores}{3D array (rows x cols x n_components) of component score maps.}
 #'   \item{loadings}{Matrix (bands x n_components) of spectral loadings.}
 #'   \item{variance_explained}{Numeric vector of proportion of variance per component.}
-#'   \item{center}{Centering vector used (or `FALSE`).}
+#'   \item{center}{Centring vector used (or `FALSE`).}
 #'   \item{scale}{Scaling vector used (or `FALSE`).}
 #'   \item{wavelengths}{Wavelength vector from input cube.}
 #' }
@@ -79,6 +79,12 @@ hs_pca <- function(cube, n_components = 5L, center = TRUE, scale = FALSE) {
 #' cube <- hs_example_cube()
 #' mnf <- hs_mnf(cube, n_components = 3)
 #' dim(mnf$scores)
+#'
+#' @references
+#' Green, A. A., Berman, M., Switzer, P. and Craig, M. D. (1988). A
+#' transformation for ordering multispectral data in terms of image quality
+#' with implications for noise removal. *IEEE Transactions on Geoscience and
+#' Remote Sensing*, 26(1), 65-74. `doi:10.1109/36.3001`
 #'
 #' @export
 hs_mnf <- function(cube, n_components = 5L) {
@@ -162,6 +168,11 @@ hs_mnf <- function(cube, n_components = 5L) {
 #' }
 #' }
 #'
+#' @references
+#' McInnes, L., Healy, J. and Melville, J. (2018). UMAP: Uniform manifold
+#' approximation and projection for dimension reduction. arXiv:1802.03426.
+#' `doi:10.48550/arXiv.1802.03426`
+#'
 #' @export
 hs_umap <- function(cube, n_components = 2L, n_neighbors = 15L,
                     min_dist = 0.1, pca_pre = 20L, seed = 1L) {
@@ -232,7 +243,7 @@ hs_umap <- function(cube, n_components = 2L, n_neighbors = 15L,
 
 #' Apply a Fitted Spectral Transform to Another Cube
 #'
-#' Applies saved PCA/MNF centering, scaling and loadings without refitting.
+#' Applies saved PCA/MNF centring, scaling and loadings without refitting.
 #' @param model Result from [hs_pca()] or [hs_mnf()].
 #' @param cube New [hsi_cube] with the same wavelength grid.
 #' @return Score array with spatial dimensions of the new cube; invalid pixels are NA.

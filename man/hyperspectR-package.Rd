@@ -8,23 +8,23 @@
 \description{
 \if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
-Reads, processes, analyzes and visualizes hyperspectral imaging (HSI) data from Cubert snapshot cameras, Diaspective Vision 'TIVITA' recordings and standard 'ENVI' and 'TIFF' files. Provides calibration workflows (dark correction, white reference normalization), spectral preprocessing (Savitzky-Golay smoothing, standard normal variate (SNV), multiplicative scatter correction (MSC), derivatives), dimensionless spectral indices, research hemoglobin fraction fitting, dimensionality reduction (principal component analysis (PCA), minimum noise fraction (MNF)), pixel classification (spectral angle mapper (SAM), support vector machines (SVM), random forest) and constrained spectral unmixing. Includes an interactive 'shiny' explorer, reproducible batch recipes and grouped evaluation tools. Results are research outputs; clinical or device-specific accuracy is not established by the included synthetic examples.
+Reads, processes, analyses and visualizes hyperspectral imaging (HSI) data from Cubert snapshot cameras, Diaspective Vision 'TIVITA' recordings and standard 'ENVI' and 'TIFF' files. Provides calibration workflows (dark correction, white reference normalization), spectral preprocessing (Savitzky-Golay smoothing, standard normal variate (SNV), multiplicative scatter correction (MSC), derivatives), dimensionless spectral indices, research haemoglobin fraction fitting, dimensionality reduction (principal component analysis (PCA), minimum noise fraction (MNF)), pixel classification (spectral angle mapper (SAM), support vector machines (SVM), random forest) and constrained spectral unmixing. Includes an interactive 'shiny' explorer, reproducible batch recipes and grouped evaluation tools. Results are research outputs; clinical or device-specific accuracy is not established by the included synthetic examples.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/cttir/hyperspectR}
+  \item \url{https://github.com/CTTIR/hyperspectR}
   \item \url{https://cttir.github.io/hyperspectR/}
-  \item Report bugs at \url{https://github.com/cttir/hyperspectR/issues}
+  \item Report bugs at \url{https://github.com/CTTIR/hyperspectR/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: R. Heller \email{raban.heller@uni-ulm.de}
+\strong{Maintainer}: R. Heller \email{raban.heller@uni-ulm.de} [copyright holder]
 
 Authors:
 \itemize{
-  \item R. Heller \email{raban.heller@uni-ulm.de}
+  \item R. Heller \email{raban.heller@uni-ulm.de} [copyright holder]
   \item V. Forstmeier
 }
 
