@@ -2,7 +2,8 @@ Package: hyperspectR
 Title: Hyperspectral Imaging Analysis for Biomedical Applications
 Version: 0.3.0
 Authors@R: c(
-    person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph")),
+    person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"),
+      comment = c(affiliation = "Ulm University; Technische Universität Berlin; Charité – Universitätsmedizin Berlin")),
     person("Vinzent", "Forstmeier", role = "aut"),
     person("Konrad", "Steinestel", role = "aut"),
     person("Michael", "Hannemann", role = "aut"),
