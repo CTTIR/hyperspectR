@@ -2,9 +2,13 @@ Package: hyperspectR
 Title: Hyperspectral Imaging Analysis for Biomedical Applications
 Version: 0.3.0
 Authors@R: c(
-    person("R.", "Heller", email = "raban.heller@uni-ulm.de",
-        role = c("aut", "cre", "cph")),
-    person("V.", "Forstmeier", role = "aut"))
+    person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph")),
+    person("Vinzent", "Forstmeier", role = "aut"),
+    person("Konrad", "Steinestel", role = "aut"),
+    person("Michael", "Hannemann", role = "aut"),
+    person("Alexander", "Studier-Fischer", role = "aut"),
+    person("Obada T.", "Al-Halabi", role = "aut")
+  )
 Description: Reads, processes, analyses and visualizes hyperspectral imaging
     (HSI) data from Cubert snapshot cameras, Diaspective Vision 'TIVITA'
     recordings and standard 'ENVI' and 'TIFF' files. Provides calibration

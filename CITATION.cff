@@ -9,6 +9,14 @@ authors:
   given-names: R.
 - family-names: Forstmeier
   given-names: Vinzent
+- family-names: Steinestel
+  given-names: Konrad
+- family-names: Hannemann
+  given-names: Michael
+- family-names: Studier-Fischer
+  given-names: Alexander
+- family-names: Al-Halabi
+  given-names: Obada T.
 repository-code: https://github.com/CTTIR/hyperspectR
 license: MIT
 identifiers:
