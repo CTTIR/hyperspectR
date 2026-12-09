@@ -26,10 +26,11 @@ Authors:
 \itemize{
   \item R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
   \item Vinzent Forstmeier
+  \item Simone Rothmiller
   \item Konrad Steinestel
   \item Michael Hannemann
-  \item Alexander Studier-Fischer
   \item Obada T. Al-Halabi
+  \item Alexander Studier-Fischer
 }
 
 }

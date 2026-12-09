@@ -10,14 +10,16 @@ authors:
   affiliation: "Ulm University"
 - family-names: Forstmeier
   given-names: Vinzent
+- family-names: Rothmiller
+  given-names: Simone
 - family-names: Steinestel
   given-names: Konrad
 - family-names: Hannemann
   given-names: Michael
-- family-names: Studier-Fischer
-  given-names: Alexander
 - family-names: Al-Halabi
   given-names: Obada T.
+- family-names: Studier-Fischer
+  given-names: Alexander
 repository-code: https://github.com/CTTIR/hyperspectR
 license: MIT
 identifiers:

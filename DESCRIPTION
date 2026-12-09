@@ -5,10 +5,11 @@ Authors@R: c(
     person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"),
       comment = c(affiliation = "Ulm University")),
     person("Vinzent", "Forstmeier", role = "aut"),
+    person("Simone", "Rothmiller", role = "aut"),
     person("Konrad", "Steinestel", role = "aut"),
     person("Michael", "Hannemann", role = "aut"),
-    person("Alexander", "Studier-Fischer", role = "aut"),
-    person("Obada T.", "Al-Halabi", role = "aut")
+    person("Obada T.", "Al-Halabi", role = "aut"),
+    person("Alexander", "Studier-Fischer", role = "aut")
   )
 Description: Reads, processes, analyses and visualizes hyperspectral imaging
     (HSI) data from Cubert snapshot cameras, Diaspective Vision 'TIVITA'
