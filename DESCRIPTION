@@ -3,7 +3,8 @@ Title: Hyperspectral Imaging Analysis for Biomedical Applications
 Version: 0.3.0
 Authors@R: c(
     person("R.", "Heller", email = "raban.heller@uni-ulm.de",
-        role = c("aut", "cre", "cph")),
+        role = c("aut", "cre", "cph"),
+      comment = c(affiliation = "Ulm University; Technische Universität Berlin; Charité – Universitätsmedizin Berlin")),
     person("V.", "Forstmeier", role = "aut"))
 Description: Reads, processes, analyses and visualizes hyperspectral imaging
     (HSI) data from Cubert snapshot cameras, Diaspective Vision 'TIVITA'

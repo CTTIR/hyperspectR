@@ -5,7 +5,8 @@
   "description": "<p>Hyperspectral research workflows for ENVI/TIFF and optional camera readers, calibration, spectral preprocessing, dimensionless spectral indices, research hemoglobin fraction fitting, dimensionality reduction, classification and constrained unmixing. Includes an interactive explorer, saved processing recipes, batch execution and grouped evaluation. Synthetic examples establish software behavior under stated assumptions; clinical and device-specific accuracy remain unestablished.</p>",
   "creators": [
     {
-      "name": "Heller, R."
+      "name": "Heller, R.",
+      "affiliation": "Ulm University; Technische Universität Berlin; Charité – Universitätsmedizin Berlin"
     },
     {
       "name": "Forstmeier, Vinzent"
