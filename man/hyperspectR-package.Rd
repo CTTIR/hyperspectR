@@ -20,12 +20,16 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: R. Heller \email{raban.heller@uni-ulm.de} [copyright holder]
+\strong{Maintainer}: R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
 
 Authors:
 \itemize{
-  \item R. Heller \email{raban.heller@uni-ulm.de} [copyright holder]
-  \item V. Forstmeier
+  \item R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
+  \item Vinzent Forstmeier
+  \item Konrad Steinestel
+  \item Michael Hannemann
+  \item Alexander Studier-Fischer
+  \item Obada T. Al-Halabi
 }
 
 }
