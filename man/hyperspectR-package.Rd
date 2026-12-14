@@ -28,6 +28,7 @@ Authors:
   \item Vinzent Forstmeier
   \item Simone Rothmiller
   \item Konrad Steinestel
+  \item Lars Anderson
   \item Michael Hannemann
   \item Obada T. Al-Halabi
   \item Alexander Studier-Fischer
