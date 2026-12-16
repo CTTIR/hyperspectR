@@ -116,7 +116,7 @@ test_that("reprocessing cannot clear an original Cubert reference warning", {
            wavelengths = c(530, 610), values = array(5000, c(1, 2, 2)))
     }
   ))
-  z <- hs_read_cubert(fake, mode = "reflectance", slot = 1L, verbose = FALSE)
+  z <- suppressMessages(hs_read_cubert(fake, mode = "reflectance", slot = 1L))
   expect_identical(z$metadata$stored_flags, 2L)
   expect_identical(z$metadata$frame_flags, 0L)
   expect_error(hs_physical(z), class = "hs_quality_error")
@@ -140,7 +140,9 @@ test_that("a lost original plane cannot grant strict support", {
            values = array(5000, c(1, 2, 2)))
     }
   ))
-  read <- function() hs_read_cubert(fake, mode = "reflectance", slot = 1L, verbose = FALSE)
+  read <- function() {
+    suppressMessages(hs_read_cubert(fake, mode = "reflectance", slot = 1L))
+  }
   for (status in c("missing_plane", "grid_mismatch")) {
     z <- read()
     expect_error(hs_physical(z), class = "hs_quality_error")
