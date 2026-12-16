@@ -4,12 +4,22 @@ metadata processing_mode to &quot;reflectance&quot; and encoding to &quot;cuvis_
 for Cubert counts, or supply a numeric physical_gain and physical_offset
 for a declared linear encoding. A plain declared reflectance cube uses
 fractional units. No values are clipped. Frame flags are independent of
-the per-pixel mask. Unverified calibration remains recorded."><meta property="og:description" content="Native values require explicit quantity and conversion evidence. Set
+the per-pixel mask. Strict Cubert reads require clear stored and processed
+frame flags and a quality plane. Nonzero or unknown pixel codes stay outside
+quantitative support, including codes from before reprocessing. Strict
+TIVITA scaling requires evidence for both unit and scale, or a recorded
+dark and white calibration. Explicit profile values alone do not verify
+either quantity. Ambient warnings and malformed logs prevent strict use."><meta property="og:description" content="Native values require explicit quantity and conversion evidence. Set
 metadata processing_mode to &quot;reflectance&quot; and encoding to &quot;cuvis_uint16&quot;
 for Cubert counts, or supply a numeric physical_gain and physical_offset
 for a declared linear encoding. A plain declared reflectance cube uses
 fractional units. No values are clipped. Frame flags are independent of
-the per-pixel mask. Unverified calibration remains recorded."><meta property="og:image" content="https://cttir.github.io/hyperspectR/logo.svg"><meta name="theme-color" content="#1565c0"><script defer data-domain="cttir.github.io/hyperspectr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script><!-- Package browser icons -->
+the per-pixel mask. Strict Cubert reads require clear stored and processed
+frame flags and a quality plane. Nonzero or unknown pixel codes stay outside
+quantitative support, including codes from before reprocessing. Strict
+TIVITA scaling requires evidence for both unit and scale, or a recorded
+dark and white calibration. Explicit profile values alone do not verify
+either quantity. Ambient warnings and malformed logs prevent strict use."><meta property="og:image" content="https://cttir.github.io/hyperspectR/logo.svg"><meta name="theme-color" content="#1565c0"><script defer data-domain="cttir.github.io/hyperspectr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script><!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="../favicon.ico?v=ad870f0facbb">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=ad870f0facbb">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=ad870f0facbb">
@@ -63,7 +73,12 @@ metadata processing_mode to "reflectance" and encoding to "cuvis_uint16"
 for Cubert counts, or supply a numeric physical_gain and physical_offset
 for a declared linear encoding. A plain declared reflectance cube uses
 fractional units. No values are clipped. Frame flags are independent of
-the per-pixel mask. Unverified calibration remains recorded.</p>
+the per-pixel mask. Strict Cubert reads require clear stored and processed
+frame flags and a quality plane. Nonzero or unknown pixel codes stay outside
+quantitative support, including codes from before reprocessing. Strict
+TIVITA scaling requires evidence for both unit and scale, or a recorded
+dark and white calibration. Explicit profile values alone do not verify
+either quantity. Ambient warnings and malformed logs prevent strict use.</p>
     </div>
 
     <div class="section level2">
