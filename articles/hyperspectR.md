@@ -88,6 +88,65 @@ dim(sub)
 #> [1] 15 15 30
 ```
 
+### Keep source bands and sample support together
+
+A TIVITA export can contain native values without an independently
+established wavelength grid. This example mimics a three-band crop. The
+constructor needs numeric coordinates for storage, so the metadata marks
+the provisional axis as unknown. Three of the twelve samples at source
+band 8 lack support. Their finite stored values must stay out of the
+mean.
+
+``` r
+
+index <- c(2L, 8L, 13L)
+small <- cube$data[1:3, 1:4, index]
+ok <- array(TRUE, dim(small))
+ok[, 1, 2] <- NA
+scan <- hsi_cube(small, cube$wavelengths[index],
+  metadata = list(wavelengths_known = FALSE, sample_valid = ok,
+                  selection = list(bands = index)))
+stats <- hs_roi_stats(scan, matrix(TRUE, 3, 4))
+if (!all(is.na(stats$wavelength)) || !all(stats$n_pixels == c(12, 9, 12))) {
+  cli::cli_abort("The source grid or sample counts changed.")
+}
+stats[, c("band", "n_pixels", "valid_fraction", "mean")]
+#> # A tibble: 3 × 4
+#>    band n_pixels valid_fraction   mean
+#>   <int>    <int>          <dbl>  <dbl>
+#> 1     2       12           1    0.0911
+#> 2     8        9           0.75 0.458 
+#> 3    13       12           1    0.450
+ggplot2::ggplot(stats, ggplot2::aes(band, mean)) +
+  ggplot2::geom_point(ggplot2::aes(size = n_pixels), colour = "#00796B") +
+  ggplot2::scale_x_continuous(breaks = index) +
+  ggplot2::scale_size_continuous(breaks = c(9, 12), range = c(3, 6)) +
+  ggplot2::labs(x = "Source band", y = "Mean input value", size = "Samples") +
+  theme_hsi()
+```
+
+![Three points at original band indices 2, 8 and 13 show means from 12,
+9 and 12 supported samples
+respectively.](hyperspectR_files/figure-html/support-by-band-1.png)
+
+With a local recording, select bands in storage order through
+[`hs_read_tivita()`](https://cttir.github.io/hyperspectR/reference/hs_read_tivita.md).
+The optional reader’s bundled file exercises the same route without
+requiring access to a recording.
+
+``` r
+
+window <- hs_read_tivita(tivis.r::tivis_example_file(), rows = 1:3,
+                         cols = 1:4, bands = c(2, 4, 6))
+dim(window)
+window$metadata$selection
+window$metadata$wavelength_evidence
+```
+
+Keep band-index plots until a supported axis is available. For Cubert
+files, review stored and processed quality separately in the [Cubert
+workflow](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/cubert-workflow.Rmd).
+
 ### Visualization
 
 #### RGB Composite

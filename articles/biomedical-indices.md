@@ -98,17 +98,69 @@ levels.](biomedical-indices_files/figure-html/unnamed-chunk-5-1.png)
 
 ## Custom Normalized Difference Index
 
-Create any two-band ratio index:
+Check the measured centres before computing a contrast. The example grid
+is sampled every 8 nm. A prespecified tolerance of 4 nm admits 542 and
+662 nm for these requested centres. A target outside the recorded
+interval remains unsupported.
 
 ``` r
 
+centres <- hs_support(cube, c(540, 660, 970), tolerance_nm = 4)
+centres
+#>   target_nm index achieved_nm supported
+#> 1       540    15         542      TRUE
+#> 2       660    30         662      TRUE
+#> 3       970    NA          NA     FALSE
+if (!identical(centres$supported, c(TRUE, TRUE, FALSE))) {
+  cli::cli_abort("Review target support before calculating the index.")
+}
 ndi <- hs_ndi(cube, band1 = 540, band2 = 660)
-hs_plot_index(ndi, title = "NDI (540/660)", range = c(-1, 1))
+hs_plot_index(ndi, title = "NDI at 542 and 662 nm", range = c(-1, 1))
 ```
 
-![Map of the normalized difference index of the bands at 540 and 660 nm,
+![Map of the normalized difference index of the bands at 542 and 662 nm,
 drawn on a fixed scale from minus one to
 one.](biomedical-indices_files/figure-html/unnamed-chunk-6-1.png)
+
+## Compare two spectral responses at the same centre
+
+Two instruments can report the same centre while averaging different
+parts of an absorption feature. Here both synthetic profiles observe a
+flat standard and a narrow dip. The narrower response should resolve a
+deeper dip, while the flat standard stays unchanged.
+
+``` r
+
+nm <- 520:580
+standards <- cbind(flat = rep(.6, length(nm)),
+                   dip = .6 - .3 * exp(-((nm - 550) / 4)^2))
+project <- function(width) {
+  hs_forward_response(nm, standards, c(550 - width, 550, 550 + width),
+                      c(0, 1, 0), 550, c(540, 550, 560),
+                      paste0("synthetic-", width), "demo")$values
+}
+projected <- vapply(c(5, 20), project, numeric(2))
+if (max(abs(projected[1, ] - .6)) > 1e-12 || projected[2, 1] >= projected[2, 2]) {
+  cli::cli_abort("Unexpected spectral response.")
+}
+marks <- data.frame(centre = 550, value = projected[2, ],
+                    width = c("5 nm", "20 nm"))
+ggplot(data.frame(nm, value = standards[, "dip"]), aes(nm, value)) +
+  geom_line(colour = "#173451", linewidth = .9) +
+  geom_point(data = marks, aes(x = centre, colour = width), size = 4) +
+  scale_colour_manual(values = c("5 nm" = "#00796B", "20 nm" = "#C35314")) +
+  labs(x = "Wavelength (nm)", y = "Reflectance", colour = "Half-width") +
+  theme_hsi()
+```
+
+![A synthetic absorption dip with two response-weighted observations at
+550 nm. The narrow response retains a deeper dip than the broad
+response.](biomedical-indices_files/figure-html/response-width-1.png)
+
+The triangular responses illustrate a sensitivity check. A TIVITA and
+Cubert comparison requires measured response functions, the illumination
+spectrum and independent reference targets for the actual
+configurations.
 
 ## Research Panel
 

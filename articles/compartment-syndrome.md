@@ -81,30 +81,30 @@ map of the synthetic scene, each with rows and columns as axes and its
 own colour
 bar.](compartment-syndrome_files/figure-html/unnamed-chunk-5-1.png)
 
-## ROI Comparison: Affected vs. Unaffected
+## Compare two regions chosen by position
 
 ``` r
 
-roi_affected <- hs_roi_rect(cube, x_range = c(30, 50), y_range = c(30, 50))
-roi_normal <- hs_roi_rect(cube, x_range = c(1, 20), y_range = c(1, 20))
+roi_lower <- hs_roi_rect(cube, x_range = c(30, 50), y_range = c(30, 50))
+roi_upper <- hs_roi_rect(cube, x_range = c(1, 20), y_range = c(1, 20))
 
-stats_aff <- hs_roi_stats(cube, roi_affected)
-stats_norm <- hs_roi_stats(cube, roi_normal)
+stats_lower <- hs_roi_stats(cube, roi_lower)
+stats_upper <- hs_roi_stats(cube, roi_upper)
 
 library(ggplot2)
 ggplot() +
-  geom_line(data = stats_norm,
-            aes(x = wavelength, y = mean, color = "Normal"), linewidth = 0.8) +
-  geom_line(data = stats_aff,
-            aes(x = wavelength, y = mean, color = "Affected"), linewidth = 0.8) +
-  scale_color_manual(values = c(Normal = "#2E86AB", Affected = "#E41A1C")) +
+  geom_line(data = stats_upper,
+            aes(x = wavelength, y = mean, color = "Upper"), linewidth = 0.8) +
+  geom_line(data = stats_lower,
+            aes(x = wavelength, y = mean, color = "Lower"), linewidth = 0.8) +
+  scale_color_manual(values = c(Upper = "#2E86AB", Lower = "#E41A1C")) +
   labs(x = "Wavelength (nm)", y = "Reflectance",
-       title = "Spectral Comparison: Normal vs. Affected Tissue", color = "") +
+       title = "Spectral Comparison: Upper and Lower Regions", color = "") +
   theme_hsi()
 ```
 
 ![Line plot comparing the mean reflectance spectra of two regions of
-interest, labelled normal and affected, from 430 to 910 nm; the spectra
+interest, labelled upper and lower, from 430 to 910 nm; the spectra
 differ mainly below 600
 nm.](compartment-syndrome_files/figure-html/unnamed-chunk-6-1.png)
 
@@ -113,3 +113,40 @@ confidence interval for a population effect. For repeated measurements,
 define subjects as independent groups and use
 [`hs_group_summary()`](https://cttir.github.io/hyperspectR/reference/hs_group_summary.md)
 on prespecified ROI summaries.
+
+## Test sensitivity to repeated observations
+
+The next example deliberately repeats the first simulated subject more
+often. Define one paired difference per subject before summarising
+across subjects. The numbers are constructed for this check and have no
+clinical meaning.
+
+``` r
+
+delta <- c(.12, -.03, .02, -.04, .01, -.02, .04, -.01)
+records <- data.frame(subject_id = rep(1:8, c(10, rep(2, 7))))
+records$value <- delta[records$subject_id]
+groups <- hs_group_summary(records, bootstrap = 500, seed = 41)
+if (groups$n_groups != 8 || abs(groups$estimate - mean(delta)) > 1e-12) {
+  cli::cli_abort("Repeated observations changed the group estimand.")
+}
+estimates <- data.frame(weighting = c("Each subject", "Each row"),
+                        estimate = c(groups$estimate, mean(records$value)))
+ggplot(data.frame(subject = 1:8, delta), aes(subject, delta)) +
+  geom_hline(data = estimates, aes(yintercept = estimate, colour = weighting),
+             linewidth = .9) +
+  geom_point(size = 2.8, colour = "#173451") +
+  scale_colour_manual(values = c("Each subject" = "#00796B", "Each row" = "#C35314")) +
+  scale_x_continuous(breaks = 1:8) +
+  labs(x = "Synthetic subject", y = "Paired contrast", colour = "Weighting") +
+  theme_hsi()
+```
+
+![Eight synthetic subject differences and two horizontal estimates.
+Repeating the first subject shifts the row mean away from the
+equal-subject
+mean.](compartment-syndrome_files/figure-html/group-balance-1.png)
+
+Equal subject weighting answers a question about subjects. Row weighting
+gives extra influence to whoever contributes more records. In a real
+study, define the unit and pairing before inspecting the measurements.

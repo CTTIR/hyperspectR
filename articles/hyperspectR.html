@@ -163,26 +163,74 @@ class:</p>
 <span><span class="co">#&gt; [1] 15 15 30</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="keep-source-bands-and-sample-support-together">Keep source bands and sample support together<a class="anchor" aria-label="anchor" href="#keep-source-bands-and-sample-support-together"></a>
+</h3>
+<p>A TIVITA export can contain native values without an independently
+established wavelength grid. This example mimics a three-band crop. The
+constructor needs numeric coordinates for storage, so the metadata marks
+the provisional axis as unknown. Three of the twelve samples at source
+band 8 lack support. Their finite stored values must stay out of the
+mean.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2L</span>, <span class="fl">8L</span>, <span class="fl">13L</span><span class="op">)</span></span>
+<span><span class="va">small</span> <span class="op">&lt;-</span> <span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="va">index</span><span class="op">]</span></span>
+<span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">small</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ok</span><span class="op">[</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">scan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hsi_cube.html">hsi_cube</a></span><span class="op">(</span><span class="va">small</span>, <span class="va">cube</span><span class="op">$</span><span class="va">wavelengths</span><span class="op">[</span><span class="va">index</span><span class="op">]</span>,</span>
+<span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>wavelengths_known <span class="op">=</span> <span class="cn">FALSE</span>, sample_valid <span class="op">=</span> <span class="va">ok</span>,</span>
+<span>                  selection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bands <span class="op">=</span> <span class="va">index</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_roi_stats.html">hs_roi_stats</a></span><span class="op">(</span><span class="va">scan</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">stats</span><span class="op">$</span><span class="va">wavelength</span><span class="op">)</span><span class="op">)</span> <span class="op">||</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">stats</span><span class="op">$</span><span class="va">n_pixels</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">9</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The source grid or sample counts changed."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">stats</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"band"</span>, <span class="st">"n_pixels"</span>, <span class="st">"valid_fraction"</span>, <span class="st">"mean"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
+<span><span class="co">#&gt;    band n_pixels valid_fraction   mean</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     2       12           1    0.091<span style="text-decoration: underline;">1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     8        9           0.75 0.458 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>    13       12           1    0.450</span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">band</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>size <span class="op">=</span> <span class="va">n_pixels</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#00796B"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="va">index</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">scale_size_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">12</span><span class="op">)</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Source band"</span>, y <span class="op">=</span> <span class="st">"Mean input value"</span>, size <span class="op">=</span> <span class="st">"Samples"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_hsi.html">theme_hsi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="hyperspectR_files/figure-html/support-by-band-1.png" class="r-plt" alt="Three points at original band indices 2, 8 and 13 show means from 12, 9 and 12 supported samples respectively." width="672"></p>
+<p>With a local recording, select bands in storage order through
+<code><a href="../reference/hs_read_tivita.html">hs_read_tivita()</a></code>. The optional reader’s bundled file
+exercises the same route without requiring access to a recording.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">window</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_read_tivita.html">hs_read_tivita</a></span><span class="op">(</span><span class="fu">tivis.r</span><span class="fu">::</span><span class="fu"><a href="https://cttir.github.io/tivis.r/reference/tivis_example_file.html" class="external-link">tivis_example_file</a></span><span class="op">(</span><span class="op">)</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>                         cols <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, bands <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">window</span><span class="op">)</span></span>
+<span><span class="va">window</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">selection</span></span>
+<span><span class="va">window</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">wavelength_evidence</span></span></code></pre></div>
+<p>Keep band-index plots until a supported axis is available. For Cubert
+files, review stored and processed quality separately in the <a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/cubert-workflow.Rmd" class="external-link">Cubert
+workflow</a>.</p>
+</div>
+<div class="section level3">
 <h3 id="visualization">Visualization<a class="anchor" aria-label="anchor" href="#visualization"></a>
 </h3>
 <div class="section level4">
 <h4 id="rgb-composite">RGB Composite<a class="anchor" aria-label="anchor" href="#rgb-composite"></a>
 </h4>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">cube</span>, type <span class="op">=</span> <span class="st">"rgb"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hyperspectR_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="RGB composite of the synthetic 30 by 30 pixel example cube built from the bands nearest 640, 550 and 460 nm; rows run downwards and columns to the right." width="672"></p>
 </div>
 <div class="section level4">
 <h4 id="single-band-image">Single Band Image<a class="anchor" aria-label="anchor" href="#single-band-image"></a>
 </h4>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_plot_image.html">hs_plot_image</a></span><span class="op">(</span><span class="va">cube</span>, wavelength <span class="op">=</span> <span class="fl">550</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hyperspectR_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="Pseudocolour image of the band nearest 550 nm in the example cube, with a viridis colour bar for the reflectance value." width="672"></p>
 </div>
 <div class="section level4">
 <h4 id="mean-spectrum">Mean Spectrum<a class="anchor" aria-label="anchor" href="#mean-spectrum"></a>
 </h4>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_plot_spectra.html">hs_plot_spectra</a></span><span class="op">(</span><span class="va">cube</span>, pixels <span class="op">=</span> <span class="st">"mean"</span>, show_sd <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hyperspectR_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Mean reflectance spectrum of the example cube from 430 to 910 nm with a shaded band of one standard deviation; reflectance dips between 540 and 580 nm and rises towards the near infrared." width="672"></p>
 </div>
@@ -193,14 +241,14 @@ class:</p>
 <p>The package provides a research haemoglobin fraction estimate and
 dimensionless band ratios. These outputs are not validated clinical
 measurements:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sto2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_sto2.html">hs_sto2</a></span><span class="op">(</span><span class="va">cube</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hs_plot_index.html">hs_plot_index</a></span><span class="op">(</span><span class="va">sto2</span>, title <span class="op">=</span> <span class="st">"Fitted Hb fraction (%)"</span>, palette <span class="op">=</span> <span class="st">"sto2"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hyperspectR_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Map of the fitted oxygenated haemoglobin fraction in percent; the four quadrants of the synthetic scene take four distinct levels on a blue-to-red scale." width="672"></p>
 <div class="section level4">
 <h4 id="clinical-panel-display">Clinical Panel Display<a class="anchor" aria-label="anchor" href="#clinical-panel-display"></a>
 </h4>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_plot_clinical.html">hs_plot_clinical</a></span><span class="op">(</span><span class="va">cube</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sto2"</span>, <span class="st">"npi"</span>, <span class="st">"thi"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hyperspectR_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Research panel in a two-by-two grid: RGB composite, fitted haemoglobin fraction map, near-infrared band ratio map and haemoglobin-band ratio map of the synthetic scene, each with rows and columns as axes and its own colour bar." width="672"></p>
 </div>
@@ -211,7 +259,7 @@ measurements:</p>
 <p>Open the <strong>Viewer</strong> with the same example cube. Install
 the optional packages once, then start the app in an interactive R
 session.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"callr"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">hyperspectR</span><span class="fu">::</span><span class="fu"><a href="../reference/hs_run_app.html">hs_run_app</a></span><span class="op">(</span><span class="va">cube</span><span class="op">)</span></span></code></pre></div>
 <p>Select <strong>RGB Composite</strong> to compare three measured
@@ -246,13 +294,13 @@ sequence guide</a> before selecting a frame.</p>
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>To cite hyperspectR in publications, please use:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="va">@Manual</span>{,</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="dt">title</span> = {hyperspectR: Hyperspectral Imaging Analysis for Biomedical Applications},</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="dt">author</span> = {R. Heller and V. Forstmeier},</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.3.0},</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="dt">url</span> = {https://github.com/CTTIR/hyperspectR},</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="va">@Manual</span>{,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="dt">title</span> = {hyperspectR: Hyperspectral Imaging Analysis for Biomedical Applications},</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="dt">author</span> = {R. Heller and V. Forstmeier},</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.3.0},</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="dt">url</span> = {https://github.com/CTTIR/hyperspectR},</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>}</span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -118,6 +118,41 @@ in the ratio. Shared panel errors also correlate pixels. Quantifying
 uncertainty after smoothing or computing indices requires an additional
 propagation model.
 
+### Stress the reference with known failures
+
+Here a saturated sample, a weak white exposure and a below-dark signal
+have different causes. Confirm that all three disappear from the output
+and that an unaffected sample recovers the original scene. The map shows
+the propagated standard uncertainty before smoothing.
+
+``` r
+
+sample_counts <- 100 + (2000 / .95) * cube$data
+white_counts <- array(2100, d)
+k <- hs_support(cube, 550)$index
+sample_counts[1, 1, k] <- 4095
+sample_counts[2, 1, k] <- 80
+white_counts[3, 1, k] <- 101
+audit <- hs_reference_calibrate(
+  capture(sample_counts, "signal", "d"), capture(100, "dark", "b"),
+  capture(white_counts, "white", "e"), panel, u, rules)
+hs_reference_validate(audit)
+if (!audit$flags$saturation[1, 1, k] || !audit$flags$below_dark[2, 1, k] ||
+    !audit$flags$weak_span[3, 1, k] || any(audit$valid[1:3, 1, k]) ||
+    abs(audit$cube$data[4, 1, k] - cube$data[4, 1, k]) > 1e-12) {
+  cli::cli_abort("The reference controls failed.")
+}
+hs_plot_index(audit$uncertainty[, , k], title = "Standard uncertainty at 550 nm")
+```
+
+![Map of per-sample standard uncertainty at the selected band, with gaps
+at three deliberately invalid
+samples.](cubert-workflow_files/figure-html/failure-controls-1.png)
+
+Use the unaffected result `calibrated` below. An archived SDK
+reflectance product with a temperature warning needs separate review.
+Changing a display range cannot restore acquisition quality.
+
 ## Step 3: Preprocessing
 
 Apply spectral smoothing to reduce noise:

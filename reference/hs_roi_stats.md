@@ -30,7 +30,8 @@ A [tibble::tibble](https://tibble.tidyverse.org/reference/tibble.html)
 with columns `wavelength`, `mean`, `sd`, `median`, `min`, `max`,
 `n_pixels`, `n_roi_pixels`, `valid_fraction`, and `n_repaired_pixels`.
 Counts and fractions are per band; SD describes spatial variation, not
-uncertainty of an independent-group mean.
+uncertainty of an independent-group mean. For an unknown axis,
+`wavelength` is missing and `band` gives the source index.
 
 ## Examples
 

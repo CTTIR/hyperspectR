@@ -195,12 +195,41 @@ independent-input model. The same dark exposure affects both differences
 in the ratio. Shared panel errors also correlate pixels. Quantifying
 uncertainty after smoothing or computing indices requires an additional
 propagation model.</p>
+<div class="section level3">
+<h3 id="stress-the-reference-with-known-failures">Stress the reference with known failures<a class="anchor" aria-label="anchor" href="#stress-the-reference-with-known-failures"></a>
+</h3>
+<p>Here a saturated sample, a weak white exposure and a below-dark
+signal have different causes. Confirm that all three disappear from the
+output and that an unaffected sample recovers the original scene. The
+map shows the propagated standard uncertainty before smoothing.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sample_counts</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">+</span> <span class="op">(</span><span class="fl">2000</span> <span class="op">/</span> <span class="fl">.95</span><span class="op">)</span> <span class="op">*</span> <span class="va">cube</span><span class="op">$</span><span class="va">data</span></span>
+<span><span class="va">white_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">2100</span>, <span class="va">d</span><span class="op">)</span></span>
+<span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_support.html">hs_support</a></span><span class="op">(</span><span class="va">cube</span>, <span class="fl">550</span><span class="op">)</span><span class="op">$</span><span class="va">index</span></span>
+<span><span class="va">sample_counts</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">4095</span></span>
+<span><span class="va">sample_counts</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">80</span></span>
+<span><span class="va">white_counts</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">101</span></span>
+<span><span class="va">audit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_reference_calibrate.html">hs_reference_calibrate</a></span><span class="op">(</span></span>
+<span>  <span class="fu">capture</span><span class="op">(</span><span class="va">sample_counts</span>, <span class="st">"signal"</span>, <span class="st">"d"</span><span class="op">)</span>, <span class="fu">capture</span><span class="op">(</span><span class="fl">100</span>, <span class="st">"dark"</span>, <span class="st">"b"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">capture</span><span class="op">(</span><span class="va">white_counts</span>, <span class="st">"white"</span>, <span class="st">"e"</span><span class="op">)</span>, <span class="va">panel</span>, <span class="va">u</span>, <span class="va">rules</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/hs_reference_calibrate.html">hs_reference_validate</a></span><span class="op">(</span><span class="va">audit</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">audit</span><span class="op">$</span><span class="va">flags</span><span class="op">$</span><span class="va">saturation</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">||</span> <span class="op">!</span><span class="va">audit</span><span class="op">$</span><span class="va">flags</span><span class="op">$</span><span class="va">below_dark</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">||</span></span>
+<span>    <span class="op">!</span><span class="va">audit</span><span class="op">$</span><span class="va">flags</span><span class="op">$</span><span class="va">weak_span</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">valid</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span><span class="op">)</span> <span class="op">||</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span> <span class="op">-</span> <span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The reference controls failed."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="../reference/hs_plot_index.html">hs_plot_index</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">uncertainty</span><span class="op">[</span>, , <span class="va">k</span><span class="op">]</span>, title <span class="op">=</span> <span class="st">"Standard uncertainty at 550 nm"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="cubert-workflow_files/figure-html/failure-controls-1.png" class="r-plt" alt="Map of per-sample standard uncertainty at the selected band, with gaps at three deliberately invalid samples." width="672"></p>
+<p>Use the unaffected result <code>calibrated</code> below. An archived
+SDK reflectance product with a temperature warning needs separate
+review. Changing a display range cannot restore acquisition quality.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="step-3-preprocessing">Step 3: Preprocessing<a class="anchor" aria-label="anchor" href="#step-3-preprocessing"></a>
 </h2>
 <p>Apply spectral smoothing to reduce noise:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">smoothed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_smooth.html">hs_smooth</a></span><span class="op">(</span><span class="va">calibrated</span>, window <span class="op">=</span> <span class="fl">5</span>, poly <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hs_plot_spectra.html">hs_plot_spectra</a></span><span class="op">(</span><span class="va">smoothed</span>, pixels <span class="op">=</span> <span class="st">"mean"</span>, show_sd <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cubert-workflow_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Mean spectrum of the calibrated and smoothed synthetic cube with a shaded band of one standard deviation across the image." width="672"></p>
@@ -208,7 +237,7 @@ propagation model.</p>
 <div class="section level2">
 <h2 id="step-4-computing-indices">Step 4: Computing Indices<a class="anchor" aria-label="anchor" href="#step-4-computing-indices"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_plot_clinical.html">hs_plot_clinical</a></span><span class="op">(</span><span class="va">smoothed</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sto2"</span>, <span class="st">"npi"</span>, <span class="st">"thi"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: <span style="color: #BBBB00;">!</span> Wavelength range (446-894 nm) does not fully cover NPI requirements (655-910</span></span>
 <span><span class="co">#&gt;   nm).</span></span>
@@ -218,7 +247,7 @@ propagation model.</p>
 <div class="section level2">
 <h2 id="step-5-saving-results">Step 5: Saving Results<a class="anchor" aria-label="anchor" href="#step-5-saving-results"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Save processed cube</span></span>
 <span><span class="fu"><a href="../reference/hs_write_envi.html">hs_write_envi</a></span><span class="op">(</span><span class="va">smoothed</span>, <span class="st">"path/to/processed_cube"</span><span class="op">)</span></span>
 <span></span>

@@ -79,7 +79,9 @@ columns <code>x</code>, <code>y</code>, and one column per band. Default <code>F
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code>. Wide columns are named <code>band_&lt;wavelength&gt;</code> with the
 wavelength rounded to whole nm, or the full wavelength when rounding
-would give two bands the same name.</p>
+would give two bands the same name. When wavelengths are unknown,
+wide names use source band indices and long results contain missing
+<code>wavelength</code> values and an additional <code>band</code> column.</p>
     </div>
 
     <div class="section level2">

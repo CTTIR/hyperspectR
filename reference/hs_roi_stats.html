@@ -74,7 +74,8 @@ or a logical mask matrix.</p></dd>
     <p>A <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a> with columns <code>wavelength</code>, <code>mean</code>, <code>sd</code>, <code>median</code>,
 <code>min</code>, <code>max</code>, <code>n_pixels</code>, <code>n_roi_pixels</code>, <code>valid_fraction</code>, and
 <code>n_repaired_pixels</code>. Counts and fractions are per band; SD describes
-spatial variation, not uncertainty of an independent-group mean.</p>
+spatial variation, not uncertainty of an independent-group mean. For
+an unknown axis, <code>wavelength</code> is missing and <code>band</code> gives the source index.</p>
     </div>
 
     <div class="section level2">

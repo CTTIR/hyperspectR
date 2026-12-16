@@ -31,7 +31,9 @@ as.data.frame(x, ..., long = FALSE)
 
 A `data.frame`. Wide columns are named `band_<wavelength>` with the
 wavelength rounded to whole nm, or the full wavelength when rounding
-would give two bands the same name.
+would give two bands the same name. When wavelengths are unknown, wide
+names use source band indices and long results contain missing
+`wavelength` values and an additional `band` column.
 
 ## Examples
 

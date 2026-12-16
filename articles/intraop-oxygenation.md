@@ -83,28 +83,52 @@ hs_plot_index(fit$sto2, title = "Fitted Hb fraction (%)", palette = "sto2")
 Beer-Lambert fit for the four synthetic
 regions.](intraop-oxygenation_files/figure-html/unnamed-chunk-5-1.png)
 
+### Inspect the residual error first
+
+A plausible fraction can still come from a poor fit. Examine the status
+and the root mean squared error in absorbance on the same pixels. The
+plot preserves the original grid, so edges can be compared with the
+fitted fraction image above.
+
+``` r
+
+table(fit$status, useNA = "always")
+#> 
+#>   ok <NA> 
+#> 2500    0
+if (!identical(dim(fit$rmse), dim(fit$sto2)) ||
+    !all(is.finite(fit$rmse[fit$status == "ok"]))) {
+  cli::cli_abort("The residual map is inconsistent with the fit.")
+}
+hs_plot_index(fit$rmse, title = "Residual error in absorbance")
+```
+
+![Spatial pattern in the residual absorbance error of a two-component
+fit to the synthetic
+scene.](intraop-oxygenation_files/figure-html/residual-map-1.png)
+
 ## Step 5: ROI-Based Statistical Analysis
 
 ``` r
 
 # Define ROIs for different surgical field regions
-roi_healthy <- hs_roi_rect(smoothed, x_range = c(1, 20), y_range = c(1, 20))
-roi_ischemic <- hs_roi_rect(smoothed, x_range = c(30, 50), y_range = c(1, 20))
+roi_left <- hs_roi_rect(smoothed, x_range = c(1, 20), y_range = c(1, 20))
+roi_right <- hs_roi_rect(smoothed, x_range = c(30, 50), y_range = c(1, 20))
 
-stats_healthy <- hs_roi_stats(smoothed, roi_healthy)
-stats_ischemic <- hs_roi_stats(smoothed, roi_ischemic)
+stats_left <- hs_roi_stats(smoothed, roi_left)
+stats_right <- hs_roi_stats(smoothed, roi_right)
 
 library(ggplot2)
 ggplot() +
-  geom_ribbon(data = stats_healthy,
+  geom_ribbon(data = stats_left,
               aes(x = wavelength, ymin = mean - sd, ymax = mean + sd),
               fill = "#2E86AB", alpha = 0.3) +
-  geom_line(data = stats_healthy,
+  geom_line(data = stats_left,
             aes(x = wavelength, y = mean, color = "Region 1"), linewidth = 0.8) +
-  geom_ribbon(data = stats_ischemic,
+  geom_ribbon(data = stats_right,
               aes(x = wavelength, ymin = mean - sd, ymax = mean + sd),
               fill = "#E41A1C", alpha = 0.3) +
-  geom_line(data = stats_ischemic,
+  geom_line(data = stats_right,
             aes(x = wavelength, y = mean, color = "Region 2"), linewidth = 0.8) +
   scale_color_manual(values = c("Region 1" = "#2E86AB", "Region 2" = "#E41A1C")) +
   labs(x = "Wavelength (nm)", y = "Reflectance",
@@ -137,6 +161,16 @@ bar.](intraop-oxygenation_files/figure-html/unnamed-chunk-7-1.png)
 ``` r
 
 pca <- hs_pca(smoothed, n_components = 3)
-cat("Variance explained:", round(pca$variance_explained * 100, 1), "%\n")
-#> Variance explained: 83.7 1.2 1 %
+round(pca$variance_explained * 100, 1)
+#> [1] 83.7  1.2  1.0
+hs_plot_index(pca$scores[, , 1], title = "First component score")
 ```
+
+![Spatial scores of the leading principal component, showing image
+structure retained after
+smoothing.](intraop-oxygenation_files/figure-html/pc-scores-1.png)
+
+The sign of a component can reverse across numerical implementations.
+Use the spatial pattern and variance share for orientation. For
+prediction, fit smoothing choices and any learned projection using
+training acquisitions before examining the held-out cases.
