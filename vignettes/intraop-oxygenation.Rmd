@@ -137,8 +137,26 @@ ggplot() +
 
 ## Step 6: Research Panel
 
-```{r fig.width=7, fig.height=6, fig.alt="Research panel in a two-by-two grid: RGB composite, fitted haemoglobin fraction map, near-infrared band ratio map and haemoglobin-band ratio map of the synthetic scene, each with rows and columns as axes and its own colour bar."}
-hs_plot_clinical(smoothed)
+The near-infrared ratio in `hs_npi()` uses a second interval from
+825 to 910 nm. The synthetic input includes 910 nm. Smoothing drops the
+edge bands, so the last centre is now 886 nm. Check the processed grid
+before choosing which maps to show. Here we omit the ratio to avoid
+changing its wavelength interval.
+
+```{r check-panel-support}
+edge <- rbind(
+  input = hs_support(cube, 910),
+  smoothed = hs_support(smoothed, 910)
+)
+edge
+if (!edge$supported[1] || edge$supported[2] ||
+    max(smoothed$wavelengths) != 886) {
+  cli::cli_abort("Recheck the panel against the processed wavelength grid.")
+}
+```
+
+```{r supported-panel, fig.width=8.5, fig.height=3.6, fig.alt="Three maps of the synthetic scene show the RGB composite, fitted haemoglobin fraction and haemoglobin-band ratio after smoothing."}
+hs_plot_clinical(smoothed, indices = c("sto2", "thi"), ncol = 3)
 ```
 
 ## Step 7: PCA for Quality Assessment

@@ -1,5 +1,8 @@
 # hyperspectR (development version)
 
+* The Cubert and oxygenation guides check band availability after smoothing
+  and omit the near-infrared ratio when the 910 nm endpoint is lost.
+
 * `hs_reference_calibrate()` computes fractional reflectance and standard
   uncertainty from verified, matched raw captures. `hs_reference_validate()`
   checks result integrity against a retained digest. Legacy calibration
