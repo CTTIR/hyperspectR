@@ -1,5 +1,10 @@
 # hyperspectR (development version)
 
+* `hs_reference_calibrate()` computes fractional reflectance and standard
+  uncertainty from verified, matched raw captures. `hs_reference_validate()`
+  checks result integrity against a retained digest. Legacy calibration
+  helpers now reject processed cubes and vendor data requiring evidence.
+  A calibration flag alone no longer qualifies a TIVITA scale.
 * Use stored Cubert cubes by default. Pass `mode = "reflectance"` for
   deliberate SDK processing. Pass `slot` for original session positions or
   `index` for the compressed enumeration. These imports require cuvis.r

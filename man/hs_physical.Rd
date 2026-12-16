@@ -24,7 +24,7 @@ fractional units. No values are clipped. Frame flags are independent of
 the per-pixel mask. Strict Cubert reads require clear stored and processed
 frame flags and a quality plane. Nonzero or unknown pixel codes stay outside
 quantitative support, including codes from before reprocessing. Strict
-TIVITA scaling requires evidence for both unit and scale, or a recorded
-dark and white calibration. Explicit profile values alone do not verify
+TIVITA scaling requires evidence for both unit and scale. For verified
+raw references use \code{\link[=hs_reference_calibrate]{hs_reference_calibrate()}}. Profile values alone do not verify
 either quantity. Ambient warnings and malformed logs prevent strict use.
 }

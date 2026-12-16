@@ -34,6 +34,11 @@ test_that("per-sample validity stays aligned through singleton crops", {
   expect_equal(summary(x)$n_valid_pixels, 11)
   expect_equal(summary(x[1, 2, 2])$band_counts, 0)
   expect_identical(x$data, array(1:24, c(3, 4, 2)))
+  u <- array(seq_len(24) / 100, dim(v))
+  x$metadata$hypermodR$hv_qc$uncertainty <- u
+  expect_identical(x[1, 2, 2]$metadata$hypermodR$hv_qc$uncertainty, u[1, 2, 2, , drop = FALSE])
+  x$metadata$hypermodR$hv_qc$uncertainty <- u[, , , 1]
+  expect_error(x[1, 2, 2], "uncertainty")
 })
 
 test_that("quantitative kernels and summaries agree on selected support", {

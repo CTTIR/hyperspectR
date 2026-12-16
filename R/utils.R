@@ -58,7 +58,8 @@
 }
 
 .spectral_quality_fields <- function() {
-  c("calibration_invalid", "calibration_clipped", "calibration_saturated", "absorbance_clipped")
+  c("calibration_invalid", "calibration_clipped", "calibration_saturated", "absorbance_clipped",
+    "sample_valid")
 }
 
 .validate_spectral_qc_archive <- function(archive, dims) {

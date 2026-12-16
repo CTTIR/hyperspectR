@@ -35,6 +35,7 @@ reference:
     desc: "Radiometric calibration and correction"
     contents:
       - hs_calibrate
+      - hs_reference_calibrate
       - hs_dark_correct
       - hs_white_normalize
       - hs_fix_bad_pixels

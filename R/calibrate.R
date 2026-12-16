@@ -1,9 +1,11 @@
 #' Calibrate Raw HSI Data to Reflectance
 #'
 #' Applies dark current subtraction and white reference normalization:
-#' `R(x,y,lambda) = (raw - dark) / (white - dark)`. Values are clamped to
-#' `[0, 1]` unless `clamp = FALSE`. Nonfinite input or intermediate values
-#' remain missing and are recorded as invalid; clamping never repairs them.
+#' `R(x,y,lambda) = (raw - dark) / (white - dark)`. Values remain unclamped
+#' by default. Nonfinite input or intermediate values remain missing.
+#' This arithmetic assumes a unit panel. For instrument recordings use
+#' [hs_reference_calibrate()] with independent raw exposure evidence.
+#' An existing reflectance cube cannot serve as raw signal or reference.
 #'
 #' @param cube An [hsi_cube] object with raw data.
 #' @param dark An [hsi_cube] object or 3D array representing the dark reference
@@ -18,7 +20,7 @@
 #' @return An [hsi_cube] object with reflectance values.
 #'
 #' @examples
-#' cube <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0)
+#' cube <- hsi_cube(array(0.5, c(10, 10, 2)), c(500, 600))
 #' dark <- hsi_cube(array(0.01, dim(cube$data)), cube$wavelengths)
 #' white <- hsi_cube(array(0.95, dim(cube$data)), cube$wavelengths)
 #' cal <- hs_calibrate(cube, dark, white)
@@ -27,6 +29,7 @@
 #' @export
 hs_calibrate <- function(cube, dark, white, clamp = FALSE, saturation = NULL) {
   .validate_cube(cube)
+  .ref_unprocessed(cube)
 
   dark_data <- .extract_cal_data(dark, cube)
   white_data <- .extract_cal_data(white, cube)
@@ -85,13 +88,14 @@ hs_calibrate <- function(cube, dark, white, clamp = FALSE, saturation = NULL) {
 #' @return An [hsi_cube] object with dark-corrected values.
 #'
 #' @examples
-#' cube <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0)
+#' cube <- hsi_cube(array(0.5, c(10, 10, 2)), c(500, 600))
 #' dark <- hsi_cube(array(0.01, dim(cube$data)), cube$wavelengths)
 #' corrected <- hs_dark_correct(cube, dark)
 #'
 #' @export
 hs_dark_correct <- function(cube, dark) {
   .validate_cube(cube)
+  .ref_unprocessed(cube)
   dark_data <- .extract_cal_data(dark, cube)
   cube$data <- cube$data - dark_data
   cube$metadata$dark_corrected <- TRUE
@@ -110,13 +114,14 @@ hs_dark_correct <- function(cube, dark) {
 #' @return An [hsi_cube] object with normalized values.
 #'
 #' @examples
-#' cube <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0)
+#' cube <- hsi_cube(array(0.5, c(10, 10, 2)), c(500, 600))
 #' white <- hsi_cube(array(0.95, dim(cube$data)), cube$wavelengths)
 #' norm <- hs_white_normalize(cube, white)
 #'
 #' @export
 hs_white_normalize <- function(cube, white, dark = NULL) {
   .validate_cube(cube)
+  .ref_unprocessed(cube, allow_dark = is.null(dark))
 
   if (!is.null(dark)) {
     cube <- hs_dark_correct(cube, dark)
@@ -204,6 +209,7 @@ hs_fix_bad_pixels <- function(cube, threshold = 3, method = "median") {
 .extract_cal_data <- function(ref, cube) {
   if (inherits(ref, "hsi_cube")) {
     .validate_cube(ref)
+    .ref_unprocessed(ref)
     if (!isTRUE(all.equal(ref$wavelengths, cube$wavelengths, tolerance = 1e-8))) {
       cli::cli_abort("Calibration reference wavelengths must match the cube.")
     }

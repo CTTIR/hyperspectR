@@ -8,8 +8,8 @@
 #' the per-pixel mask. Strict Cubert reads require clear stored and processed
 #' frame flags and a quality plane. Nonzero or unknown pixel codes stay outside
 #' quantitative support, including codes from before reprocessing. Strict
-#' TIVITA scaling requires evidence for both unit and scale, or a recorded
-#' dark and white calibration. Explicit profile values alone do not verify
+#' TIVITA scaling requires evidence for both unit and scale. For verified
+#' raw references use [hs_reference_calibrate()]. Profile values alone do not verify
 #' either quantity. Ambient warnings and malformed logs prevent strict use.
 #'
 #' @param cube An [hsi_cube].
@@ -35,8 +35,7 @@ hs_physical <- function(cube, policy = c("strict", "exploratory")) {
       any(m$log_status %in% c("malformed", "conflict")))) {
     cli::cli_abort("Acquisition warnings prevent strict conversion.", class = "hs_quality_error")
   }
-  if (identical(policy, "strict") && identical(m$source, "TIVITA") &&
-      !isTRUE(m$calibrated)) {
+  if (identical(policy, "strict") && identical(m$source, "TIVITA")) {
     documented <- function(x) is.character(x) && length(x) == 1L &&
       !is.na(x) && !trimws(x) %in% c("", "caller_declared", "unknown", "unavailable")
     evidence <- m$profile$evidence

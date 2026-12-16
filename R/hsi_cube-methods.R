@@ -315,6 +315,12 @@ as_tibble.hsi_cube <- function(x, ..., long = TRUE, .name_repair = "unique") {
   }
   qc <- h$hv_qc
   if (!is.null(qc)) {
+    if (!is.null(qc$uncertainty)) {
+      if (!identical(dim(qc$uncertainty), dim(qc$valid))) {
+        cli::cli_abort("Incompatible companion uncertainty.")
+      }
+      qc$uncertainty <- qc$uncertainty[rows, cols, bands, , drop = FALSE]
+    }
     qc$valid <- qc$valid[rows, cols, bands, , drop = FALSE]
     qc$band_valid <- qc$band_valid[bands, , drop = FALSE]
     qc$quality <- qc$quality[rows, cols, , drop = FALSE]
