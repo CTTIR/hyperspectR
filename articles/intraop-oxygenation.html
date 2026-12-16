@@ -209,17 +209,32 @@ fitted fraction image above.</p>
 <div class="section level2">
 <h2 id="step-6-research-panel">Step 6: Research Panel<a class="anchor" aria-label="anchor" href="#step-6-research-panel"></a>
 </h2>
+<p>The near-infrared ratio in <code><a href="../reference/hs_npi.html">hs_npi()</a></code> uses a second
+interval from 825 to 910 nm. The synthetic input includes 910 nm.
+Smoothing drops the edge bands, so the last centre is now 886 nm. Check
+the processed grid before choosing which maps to show. Here we omit the
+ratio to avoid changing its wavelength interval.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_plot_clinical.html">hs_plot_clinical</a></span><span class="op">(</span><span class="va">smoothed</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: <span style="color: #BBBB00;">!</span> Wavelength range (454-886 nm) does not fully cover NPI requirements (655-910</span></span>
-<span><span class="co">#&gt;   nm).</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Results may be approximate.</span></span></code></pre></div>
-<p><img src="intraop-oxygenation_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="Research panel in a two-by-two grid: RGB composite, fitted haemoglobin fraction map, near-infrared band ratio map and haemoglobin-band ratio map of the synthetic scene, each with rows and columns as axes and its own colour bar." width="672"></p>
+<code class="sourceCode R"><span><span class="va">edge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  input <span class="op">=</span> <span class="fu"><a href="../reference/hs_support.html">hs_support</a></span><span class="op">(</span><span class="va">cube</span>, <span class="fl">910</span><span class="op">)</span>,</span>
+<span>  smoothed <span class="op">=</span> <span class="fu"><a href="../reference/hs_support.html">hs_support</a></span><span class="op">(</span><span class="va">smoothed</span>, <span class="fl">910</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">edge</span></span>
+<span><span class="co">#&gt;          target_nm index achieved_nm supported</span></span>
+<span><span class="co">#&gt; input          910    61         910      TRUE</span></span>
+<span><span class="co">#&gt; smoothed       910    NA          NA     FALSE</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">edge</span><span class="op">$</span><span class="va">supported</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">||</span> <span class="va">edge</span><span class="op">$</span><span class="va">supported</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">||</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">smoothed</span><span class="op">$</span><span class="va">wavelengths</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">886</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"Recheck the panel against the processed wavelength grid."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_plot_clinical.html">hs_plot_clinical</a></span><span class="op">(</span><span class="va">smoothed</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sto2"</span>, <span class="st">"thi"</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<p><img src="intraop-oxygenation_files/figure-html/supported-panel-1.png" class="r-plt" alt="Three maps of the synthetic scene show the RGB composite, fitted haemoglobin fraction and haemoglobin-band ratio after smoothing." width="816"></p>
 </div>
 <div class="section level2">
 <h2 id="step-7-pca-for-quality-assessment">Step 7: PCA for Quality Assessment<a class="anchor" aria-label="anchor" href="#step-7-pca-for-quality-assessment"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pca</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_pca.html">hs_pca</a></span><span class="op">(</span><span class="va">smoothed</span>, n_components <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pca</span><span class="op">$</span><span class="va">variance_explained</span> <span class="op">*</span> <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 83.7  1.2  1.0</span></span>

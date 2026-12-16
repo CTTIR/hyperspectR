@@ -169,19 +169,37 @@ image.](cubert-workflow_files/figure-html/unnamed-chunk-5-1.png)
 
 ## Step 4: Computing Indices
 
+The near-infrared ratio in
+[`hs_npi()`](https://cttir.github.io/hyperspectR/reference/hs_npi.md)
+uses a second interval from 825 to 910 nm. The synthetic input includes
+910 nm. Smoothing drops the edge bands, so the last centre is now 894
+nm. Check the processed grid before choosing which maps to show. Here we
+omit the ratio to avoid changing its wavelength interval.
+
 ``` r
 
-hs_plot_clinical(smoothed, indices = c("sto2", "npi", "thi"))
-#> Warning: ! Wavelength range (446-894 nm) does not fully cover NPI requirements (655-910
-#>   nm).
-#> ℹ Results may be approximate.
+edge <- rbind(
+  input = hs_support(calibrated, 910),
+  smoothed = hs_support(smoothed, 910)
+)
+edge
+#>          target_nm index achieved_nm supported
+#> input          910    61         910      TRUE
+#> smoothed       910    NA          NA     FALSE
+if (!edge$supported[1] || edge$supported[2] ||
+    max(smoothed$wavelengths) != 894) {
+  cli::cli_abort("Recheck the panel against the processed wavelength grid.")
+}
 ```
 
-![Research panel in a two-by-two grid: RGB composite, fitted haemoglobin
-fraction map, near-infrared band ratio map and haemoglobin-band ratio
-map of the synthetic scene, each with rows and columns as axes and its
-own colour
-bar.](cubert-workflow_files/figure-html/unnamed-chunk-6-1.png)
+``` r
+
+hs_plot_clinical(smoothed, indices = c("sto2", "thi"), ncol = 3)
+```
+
+![Three maps of the synthetic scene show the RGB composite, fitted
+haemoglobin fraction and haemoglobin-band ratio after
+smoothing.](cubert-workflow_files/figure-html/supported-panel-1.png)
 
 ## Step 5: Saving Results
 
