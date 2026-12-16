@@ -77,5 +77,5 @@ if (requireNamespace("tivis.r", quietly = TRUE)) {
   cube <- hs_read_tivita(tivis.r::tivis_example_file(), verbose = FALSE)
   dim(cube)
 }
-#> Error in hs_read_tivita(tivis.r::tivis_example_file(), verbose = FALSE): Update tivis.r to a version providing tivis_read_window().
+#> [1] 12 16  8
 ```
