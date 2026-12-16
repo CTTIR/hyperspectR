@@ -4,7 +4,15 @@
 \alias{hs_read_tiff}
 \title{Read a Multi-Channel TIFF File}
 \usage{
-hs_read_tiff(path, wavelengths, fwhm = NULL, verbose = TRUE)
+hs_read_tiff(
+  path,
+  wavelengths,
+  fwhm = NULL,
+  verbose = TRUE,
+  quantity = "unknown",
+  gain = NULL,
+  offset = 0
+)
 }
 \arguments{
 \item{path}{Path to multi-channel TIFF file.}
@@ -15,6 +23,10 @@ as they lack spectral metadata).}
 \item{fwhm}{Numeric vector of FWHM values. Default \code{NULL}.}
 
 \item{verbose}{Logical. Print progress messages. Default \code{TRUE}.}
+
+\item{quantity}{Explicit TIFF quantity, independent of the wavelength declaration.}
+
+\item{gain, offset}{Linear conversion parameters applied by \code{hs_physical()}.}
 }
 \value{
 An \link{hsi_cube} object.

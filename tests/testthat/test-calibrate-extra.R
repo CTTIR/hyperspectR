@@ -1,6 +1,7 @@
 make_cube <- function() {
-  hs_simulate_cube(rows = 6, cols = 6, wavelengths = seq(500, 600, by = 20),
-                   noise_sd = 0, seed = 5)
+  x <- hs_simulate_cube(rows = 6, cols = 6, wavelengths = seq(500, 600, by = 20),
+                        noise_sd = 0, seed = 5)
+  hsi_cube(.01 + .94 * x$data, x$wavelengths, metadata = list(processing_mode = "raw"))
 }
 
 test_that("hs_calibrate produces reflectance in [0,1] with clamp", {

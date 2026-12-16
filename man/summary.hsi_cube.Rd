@@ -22,7 +22,9 @@ the object shows a compact overview instead of the full list.
 }
 \description{
 Returns a named list of cube statistics including per-band means and
-standard deviations.
+standard deviations. Explicit companion band and sample validity are
+applied in native band order. Unknown or invalid support is excluded
+without changing stored pixel values.
 }
 \examples{
 cube <- hs_example_cube()

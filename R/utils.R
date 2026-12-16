@@ -58,7 +58,8 @@
 }
 
 .spectral_quality_fields <- function() {
-  c("calibration_invalid", "calibration_clipped", "calibration_saturated", "absorbance_clipped")
+  c("calibration_invalid", "calibration_clipped", "calibration_saturated", "absorbance_clipped",
+    "sample_valid")
 }
 
 .validate_spectral_qc_archive <- function(archive, dims) {
@@ -103,6 +104,13 @@
   x <- matrix(values, nrow = prod(dim(cube$data)[1:2]))
   x[!is.finite(x)] <- NA_real_
   if (!is.null(cube$mask)) x[!as.vector(cube$mask), ] <- NA_real_
+  if (!is.null(cube$metadata[["hypermodR"]])) {
+    x <- .hsi_companion_pixels(x, cube, bands)
+  }
+  if (identical(cube$metadata$source, "Cubert")) {
+    q <- .hs_cubert_support(cube, cube$metadata$quality_policy %||% "strict")
+    if (!is.null(q)) x[!as.vector(q), ] <- NA_real_
+  }
   x
 }
 

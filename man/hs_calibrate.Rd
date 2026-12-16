@@ -4,7 +4,7 @@
 \alias{hs_calibrate}
 \title{Calibrate Raw HSI Data to Reflectance}
 \usage{
-hs_calibrate(cube, dark, white, clamp = TRUE, saturation = NULL)
+hs_calibrate(cube, dark, white, clamp = FALSE, saturation = NULL)
 }
 \arguments{
 \item{cube}{An \link{hsi_cube} object with raw data.}
@@ -15,7 +15,7 @@ hs_calibrate(cube, dark, white, clamp = TRUE, saturation = NULL)
 \item{white}{An \link{hsi_cube} object or 3D array representing the white
 reference (Spectralon panel measurement).}
 
-\item{clamp}{Logical. Clamp output to \verb{[0, 1]}. Default \code{TRUE}.}
+\item{clamp}{Logical. Default FALSE. Clamp output to \verb{[0, 1]}.}
 
 \item{saturation}{Optional finite saturation threshold in raw data units.
 Defaults to \code{metadata$saturation_value} when present; otherwise saturation
@@ -26,12 +26,14 @@ An \link{hsi_cube} object with reflectance values.
 }
 \description{
 Applies dark current subtraction and white reference normalization:
-\code{R(x,y,lambda) = (raw - dark) / (white - dark)}. Values are clamped to
-\verb{[0, 1]} unless \code{clamp = FALSE}. Nonfinite input or intermediate values
-remain missing and are recorded as invalid; clamping never repairs them.
+\code{R(x,y,lambda) = (raw - dark) / (white - dark)}. Values remain unclamped
+by default. Nonfinite input or intermediate values remain missing.
+This arithmetic assumes a unit panel. For instrument recordings use
+\code{\link[=hs_reference_calibrate]{hs_reference_calibrate()}} with independent raw exposure evidence.
+An existing reflectance cube cannot serve as raw signal or reference.
 }
 \examples{
-cube <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0)
+cube <- hsi_cube(array(0.5, c(10, 10, 2)), c(500, 600))
 dark <- hsi_cube(array(0.01, dim(cube$data)), cube$wavelengths)
 white <- hsi_cube(array(0.95, dim(cube$data)), cube$wavelengths)
 cal <- hs_calibrate(cube, dark, white)

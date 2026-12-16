@@ -222,3 +222,24 @@ test_that("random and clicked CSV spectra are the displayed source pixels", {
     expect_match(output$click_image$alt, "measured wavelengths are unknown", fixed = TRUE)
   })
 })
+
+test_that("the Explorer overview follows the current cube and respects unknown wavelengths", {
+  env <- explorer_environment()
+  app <- system.file("shiny", "hyperspectR", "app.R", package = "hyperspectR")
+  sys.source(app, envir = env)
+  shiny::testServer(env$server, {
+    session$flushReact()
+    expect_match(output$cube_overview$html, "Synthetic cube")
+    expect_match(output$cube_overview$html, "61 bands")
+    cube_rv$cube <- hsi_cube(
+      array(1:24, c(3, 4, 2)), wavelengths = 1:2,
+      metadata = list(wavelengths_known = FALSE, processing_mode = "raw")
+    )
+    session$flushReact()
+    overview <- output$cube_overview$html
+    expect_match(overview, "Wavelengths unknown")
+    expect_match(overview, "2 bands")
+    expect_match(overview, "raw")
+    expect_false(grepl(" nm|Synthetic cube", overview))
+  })
+})

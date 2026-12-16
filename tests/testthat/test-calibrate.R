@@ -1,5 +1,6 @@
 test_that("hs_calibrate produces reflectance in [0, 1]", {
   raw <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0, seed = 1)
+  raw <- hsi_cube(.01 + .98 * raw$data, raw$wavelengths)
   dark <- hsi_cube(data = array(0.01, dim(raw$data)),
                    wavelengths = raw$wavelengths)
   white <- hsi_cube(data = array(0.99, dim(raw$data)),
@@ -13,6 +14,7 @@ test_that("hs_dark_correct subtracts dark", {
   cube <- hs_simulate_cube(rows = 5, cols = 5,
                            wavelengths = seq(430, 470, by = 8),
                            noise_sd = 0, seed = 1)
+  cube <- hsi_cube(.05 + cube$data, cube$wavelengths)
   dark <- hsi_cube(data = array(0.05, dim(cube$data)),
                    wavelengths = cube$wavelengths)
   corrected <- hs_dark_correct(cube, dark)
@@ -23,6 +25,7 @@ test_that("hs_white_normalize divides by white", {
   cube <- hs_simulate_cube(rows = 5, cols = 5,
                            wavelengths = seq(430, 470, by = 8),
                            noise_sd = 0, seed = 1)
+  cube <- hsi_cube(.9 * cube$data, cube$wavelengths)
   white <- hsi_cube(data = array(0.9, dim(cube$data)),
                     wavelengths = cube$wavelengths)
   norm <- hs_white_normalize(cube, white)

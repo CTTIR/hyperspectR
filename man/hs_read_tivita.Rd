@@ -4,7 +4,15 @@
 \alias{hs_read_tivita}
 \title{Read a TIVITA Suite Recording}
 \usage{
-hs_read_tivita(path, bands = NULL, verbose = TRUE)
+hs_read_tivita(
+  path,
+  bands = NULL,
+  verbose = TRUE,
+  profile = NULL,
+  space = c("storage", "display"),
+  rows = NULL,
+  cols = NULL
+)
 }
 \arguments{
 \item{path}{Path to a \verb{*_SpecCube.dat} file.}
@@ -13,11 +21,16 @@ hs_read_tivita(path, bands = NULL, verbose = TRUE)
 (default) reads all bands.}
 
 \item{verbose}{Logical. Print progress messages. Default \code{TRUE}.}
+
+\item{profile}{Optional declared profile from tivis.r.}
+
+\item{space}{Native storage coordinates or explicitly registered display layout.}
+
+\item{rows, cols}{Optional one-based spatial indices.}
 }
 \value{
-An \link{hsi_cube} object. Values are calibrated reflectance, normally
-within \verb{[0, 1]} but not clamped, since specular regions legitimately
-exceed it.
+An \link{hsi_cube} preserving native floats. A nominal axis without
+independent evidence is labelled unknown for quantitative operations.
 }
 \description{
 Reads a Diaspective Vision TIVITA \verb{*_SpecCube.dat} recording through the

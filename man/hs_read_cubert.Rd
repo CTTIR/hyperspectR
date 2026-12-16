@@ -7,9 +7,13 @@
 hs_read_cubert(
   path,
   index = 1L,
-  mode = c("reflectance", "spectral_radiance", "dark_subtract", "raw"),
+  mode = c("stored", "reflectance", "spectral_radiance", "dark_subtract", "raw"),
   settings_dir = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  slot = NULL,
+  rows = NULL,
+  cols = NULL,
+  bands = NULL
 )
 }
 \arguments{
@@ -19,7 +23,7 @@ hs_read_cubert(
 Must be a finite positive whole number within the session's measurements;
 fractional indices are rejected before SDK initialization.}
 
-\item{mode}{Character. Processing mode: \code{"reflectance"} (default),
+\item{mode}{Character. Use \code{"stored"} (default) or explicitly reprocess to \code{"reflectance"},
 \code{"spectral_radiance"}, \code{"dark_subtract"}, \code{"raw"}.}
 
 \item{settings_dir}{Character or \code{NULL}. Path to the CUVIS settings
@@ -27,9 +31,14 @@ directory (e.g., \code{"C:/ProgramData/cuvis"}). If \code{NULL} (default), uses
 the \code{CUVIS_SETTINGS} environment variable or a temporary directory.}
 
 \item{verbose}{Logical. Print progress messages. Default \code{TRUE}.}
+
+\item{slot}{One-based physical slot. Supply either slot or the compressed index.}
+
+\item{rows, cols, bands}{Optional one-based native selections. Bands must be unique.}
 }
 \value{
-An \link{hsi_cube} object. Reflectance data is in 0-1 range.
+An \link{hsi_cube} with provenance, original mode codes and quality fields.
+Stored reads never trigger processing. Use \code{hs_physical()} for strict checks.
 }
 \description{
 Reads Cubert session files using the \code{cuvis.r} package, an R wrapper
@@ -42,7 +51,7 @@ in the session file, so separate reference files are typically not needed.
 
 Cubert reflectance values are stored as uint16 scaled by 10000
 (i.e. 10000 = 100\% reflectance). This function automatically converts
-to fractional reflectance (0-1) when \code{mode = "reflectance"}.
+to fractional reflectance without clipping when the effective mode is reflectance.
 }
 \examples{
 \donttest{

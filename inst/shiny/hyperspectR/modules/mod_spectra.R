@@ -6,7 +6,7 @@ mod_spectra_ui <- function(id) {
   bslib::layout_sidebar(
     sidebar = bslib::sidebar(
       title = "Spectra Controls",
-      width = 300,
+      width = 320, open = "desktop",
       shiny::selectInput(ns("spectra_mode"), "Mode",
                          choices = c("Mean Spectrum" = "mean",
                                      "Random Pixels" = "random",

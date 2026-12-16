@@ -4,19 +4,19 @@
 \alias{hs_absorbance}
 \title{Convert Reflectance to Absorbance}
 \usage{
-hs_absorbance(cube, floor = 1e-06)
+hs_absorbance(cube, floor = NULL)
 }
 \arguments{
 \item{cube}{An \link{hsi_cube} object with reflectance values.}
 
-\item{floor}{Numeric. Minimum reflectance value to prevent log(0). Default \code{1e-6}.}
+\item{floor}{Optional positive replacement for nonpositive reflectance.}
 }
 \value{
 An \link{hsi_cube} object with absorbance values.
 }
 \description{
 Computes \code{A(lambda) = -log10(R(lambda))}. Values of R at or below zero
-are clamped to \code{floor} before log transformation.
+become missing unless a positive sensitivity floor is supplied.
 }
 \examples{
 cube <- hs_example_cube()

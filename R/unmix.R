@@ -174,7 +174,11 @@ hs_beer_lambert <- function(cube, chromophores = c("HbO2", "Hb"),
   .require_wavelengths(cube)
   input <- match.arg(input)
   response <- match.arg(response)
-  if (input == "auto") input <- cube$metadata$processing_mode %||% "unknown"
+  declared <- cube$metadata$processing_mode %||% "unknown"
+  if (input != "auto" && declared != "unknown" && declared != input) {
+    cli::cli_abort("Input declaration is incompatible with the measured domain.")
+  }
+  if (input == "auto") input <- declared
   if (!input %in% c("reflectance", "absorbance")) cli::cli_abort("Declare input='reflectance' or input='absorbance'; the cube domain is unknown or incompatible.")
   if (length(wavelength_range) != 2L || any(!is.finite(wavelength_range)) || wavelength_range[1] >= wavelength_range[2]) cli::cli_abort("Provide an increasing finite fitting wavelength range.")
   if (!length(chromophores) || anyDuplicated(chromophores) || any(!chromophores %in% c("HbO2", "Hb"))) cli::cli_abort("Quantitative reference fitting supports unique HbO2/Hb chromophores only.")
@@ -201,6 +205,7 @@ hs_beer_lambert <- function(cube, chromophores = c("HbO2", "Hb"),
     }
   }
   if (qr(em)$rank < ncol(em)) cli::cli_abort("Reference design is rank deficient in the fitting range.")
+  if (!is.finite(kappa(em)) || kappa(em) > 1e8) cli::cli_abort("Reference design is ill-conditioned.")
   fit <- hs_unmix_nnls(abs_cube[, , wl_idx], em, keep_residuals = keep_residuals)
   products <- stats::setNames(lapply(seq_along(chromophores), function(j) .spatial_map(fit$abundances[, , j], cube)), chromophores)
   concentrations <- if (is.null(pathlength_cm)) NULL else lapply(products, function(x) x / pathlength_cm)
@@ -213,6 +218,7 @@ hs_beer_lambert <- function(cube, chromophores = c("HbO2", "Hb"),
   }
   result <- list(coefficients = products, concentrations = concentrations,
     coefficient_units = "mol/L * cm", concentration_units = if (!is.null(pathlength_cm)) "mol/L" else NULL,
+    quantitative_validation = "requires independent response and pathlength evidence",
     pathlength_cm = pathlength_cm, sto2 = sto2, total_hb = total_hb, rmse = fit$rmse,
     residuals = fit$residuals, status = fit$status, rank = fit$rank, condition_number = fit$condition_number,
     wavelength_range = range(fit_wl), wavelengths = fit_wl, chromophores = chromophores,

@@ -47,6 +47,10 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
   }
 
   # Use terra backend only if explicitly requested
+  if (backend == "terra" && !is.null(header$physical_gain)) {
+    cli::cli_abort("Scaled ENVI data require the built-in reader to avoid implicit GDAL conversion.",
+                   class = "hs_encoding_error")
+  }
   if (backend == "terra") {
     if (!requireNamespace("terra", quietly = TRUE)) {
       cli::cli_abort("Package {.pkg terra} is required for backend='terra'. Install with {.code install.packages('terra')}.")
@@ -83,6 +87,10 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
     interleave = header$interleave,
     data_type = header$data_type,
     wavelengths_known = header$wavelengths_known,
+    data_ignore_value = header$data_ignore_value,
+    physical_gain = if (is.null(bands)) header$physical_gain else header$physical_gain[bands],
+    physical_offset = if (is.null(bands)) header$physical_offset else header$physical_offset[bands],
+    encoding = if (!is.null(header$physical_gain)) "linear" else NULL,
     processing_mode = header$processing_mode %||% "unknown"
   )
   if (!is.null(header$description)) metadata$description <- header$description
@@ -109,6 +117,8 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
 #' @param wavelengths Numeric vector of wavelengths (required for TIFF files
 #'   as they lack spectral metadata).
 #' @param fwhm Numeric vector of FWHM values. Default `NULL`.
+#' @param quantity Explicit TIFF quantity, independent of the wavelength declaration.
+#' @param gain,offset Linear conversion parameters applied by `hs_physical()`.
 #' @param verbose Logical. Print progress messages. Default `TRUE`.
 #'
 #' @return An [hsi_cube] object.
@@ -125,7 +135,11 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
 #' }
 #'
 #' @export
-hs_read_tiff <- function(path, wavelengths, fwhm = NULL, verbose = TRUE) {
+hs_read_tiff <- function(path, wavelengths, fwhm = NULL, verbose = TRUE,
+                         quantity = "unknown", gain = NULL, offset = 0) {
+  if (!is.character(quantity) || length(quantity) != 1L || is.na(quantity) ||
+      !quantity %in% c("unknown", "reflectance", "raw", "absorbance")) cli::cli_abort("Invalid TIFF quantity.")
+  if (quantity == "reflectance" && is.null(gain)) cli::cli_abort("Declare a TIFF gain, including one for fractions.")
   if (!requireNamespace("terra", quietly = TRUE)) {
     cli::cli_abort(c(
       "!" = "Package {.pkg terra} is required to read TIFF files.",
@@ -161,7 +175,9 @@ hs_read_tiff <- function(path, wavelengths, fwhm = NULL, verbose = TRUE) {
     data = data,
     wavelengths = wavelengths,
     fwhm = fwhm,
-    metadata = list(source_file = normalizePath(path, mustWork = FALSE))
+    metadata = list(source_file = normalizePath(path, mustWork = FALSE),
+                    processing_mode = quantity, encoding = if (!is.null(gain)) "linear" else NULL,
+                    physical_gain = gain, physical_offset = offset)
   )
 }
 
@@ -354,6 +370,31 @@ hs_read_cube <- function(path, ...) {
       any(!is.finite(result$fwhm)) || any(result$fwhm <= 0))) cli::cli_abort("ENVI FWHM must be positive and match bands.")
   if (!is.null(wl_str) && !grepl("nano|micro|^nm$|^um$", wl_units)) cli::cli_abort("Unsupported wavelength units: {wl_units}")
   result$processing_mode <- header[["hyperspectr domain"]]
+  numeric_field <- function(key) {
+    value <- header[[key]]
+    if (is.null(value)) return(NULL)
+    x <- suppressWarnings(as.numeric(strsplit(trimws(gsub("[{}]", "", value)), "[,[:space:]]+")[[1L]]))
+    if (any(!is.finite(x)) || !length(x) %in% c(1L, result$bands)) {
+      cli::cli_abort("Invalid ENVI calibration field {key}.")
+    }
+    x
+  }
+  factor <- numeric_field("reflectance scale factor")
+  gain <- numeric_field("data gain values")
+  offset <- numeric_field("data offset values")
+  if (!is.null(factor)) {
+    if (length(factor) != 1L || factor <= 0 || !is.null(gain) || !is.null(offset) ||
+        !is.null(result$processing_mode) && !result$processing_mode %in% c("reflectance", "unknown")) {
+      cli::cli_abort("Conflicting ENVI reflectance scale or gain and offset declarations.")
+    }
+    result$processing_mode <- "reflectance"
+    gain <- 1 / factor
+  }
+  if (!is.null(gain) || !is.null(offset)) {
+    if (is.null(gain) || any(gain <= 0)) cli::cli_abort("Positive ENVI gain required.")
+    result$physical_gain <- rep_len(gain, result$bands)
+    result$physical_offset <- rep_len(offset %||% 0, result$bands)
+  }
   # Optional fields
   result$description <- header[["description"]]
   result$sensor_type <- header[["sensor type"]]

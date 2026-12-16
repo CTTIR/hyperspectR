@@ -35,9 +35,11 @@ reference:
     desc: "Radiometric calibration and correction"
     contents:
       - hs_calibrate
+      - hs_reference_calibrate
       - hs_dark_correct
       - hs_white_normalize
       - hs_fix_bad_pixels
+      - hs_forward_response
 
   - title: "Preprocessing"
     desc: "Spectral smoothing, normalization, and transformation"
@@ -46,6 +48,8 @@ reference:
       - hs_snv
       - hs_msc
       - hs_derivative
+      - hs_physical
+      - hs_support
       - hs_absorbance
       - hs_continuum_removal
       - hs_resample

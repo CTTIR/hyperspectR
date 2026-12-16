@@ -69,6 +69,21 @@ hs_write_envi <- function(cube, path, interleave = "bsq", data_type = 4L,
       "}")
   )
 
+  if (identical(cube$metadata$encoding, "linear")) {
+    gain <- cube$metadata$physical_gain
+    offset <- cube$metadata$physical_offset
+    if (!is.numeric(gain) || !is.numeric(offset) || !length(gain) %in% c(1L,n_bands) ||
+        !length(offset) %in% c(1L,n_bands) || any(!is.finite(c(gain,offset))) || any(gain <= 0)) {
+      cli::cli_abort("Cannot export unresolved calibration as quantitative ENVI data.")
+    }
+    field <- function(key, x) paste0(key, " = {",
+      paste(format(rep_len(x, n_bands), digits = 17, trim = TRUE), collapse = ", "), "}")
+    hdr_lines <- c(hdr_lines, field("data gain values", gain), field("data offset values", offset))
+  }
+  if (identical(cube$metadata$encoding, "cuvis_uint16")) {
+    hdr_lines <- c(hdr_lines, "reflectance scale factor = 10000")
+  }
+  if (anyNA(output_data)) hdr_lines <- c(hdr_lines, "data ignore value = NaN")
   if (!is.null(cube$fwhm)) {
     hdr_lines <- c(hdr_lines,
       paste0("fwhm = {"),

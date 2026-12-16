@@ -47,6 +47,7 @@ hs_sto2 <- function(cube, band1 = c(500, 650), band2 = c(700, 815),
 #' @export
 hs_npi <- function(cube, band1 = c(655, 735), band2 = c(825, 910)) {
   .validate_cube(cube)
+  cube <- .hs_ready(cube)
   .check_wavelength_coverage(cube$wavelengths, c(band1[1], band2[2]), "NPI")
 
   b1 <- .band_mean(cube, band1)
@@ -81,6 +82,7 @@ hs_npi <- function(cube, band1 = c(655, 735), band2 = c(825, 910)) {
 #' @export
 hs_thi <- function(cube, band1 = c(530, 590), band2 = c(785, 825)) {
   .validate_cube(cube)
+  cube <- .hs_ready(cube)
   .check_wavelength_coverage(cube$wavelengths, c(band1[1], band2[2]), "THI")
 
   b1 <- .band_mean(cube, band1)
@@ -119,6 +121,7 @@ hs_thi <- function(cube, band1 = c(530, 590), band2 = c(785, 825)) {
 #' @export
 hs_twi <- function(cube, numerator = c(880, 910), denominator = c(830, 870)) {
   .validate_cube(cube)
+  cube <- .hs_ready(cube)
 
   num <- .band_mean(cube, numerator)
   den <- .band_mean(cube, denominator)
@@ -161,17 +164,18 @@ hs_twi <- function(cube, numerator = c(880, 910), denominator = c(830, 870)) {
 #' @export
 hs_ndi <- function(cube, band1, band2) {
   .validate_cube(cube)
+  cube <- .hs_ready(cube)
   .require_wavelengths(cube)
 
   if (length(band1) == 1L) {
-    idx1 <- .band_index(cube$wavelengths, band1)
+    idx1 <- .hs_quant_band(cube, band1)
     b1 <- .band_matrix(cube, idx1)
   } else {
     b1 <- .band_mean(cube, band1)
   }
 
   if (length(band2) == 1L) {
-    idx2 <- .band_index(cube$wavelengths, band2)
+    idx2 <- .hs_quant_band(cube, band2)
     b2 <- .band_matrix(cube, idx2)
   } else {
     b2 <- .band_mean(cube, band2)
@@ -230,9 +234,13 @@ hs_clinical_indices <- function(cube) {
 #' @export
 hs_band_ratio <- function(cube, numerator, denominator) {
   .validate_cube(cube)
+  cube <- .hs_ready(cube)
   .require_wavelengths(cube)
   band <- function(x) {
-    if (length(x) == 1L) .band_matrix(cube, .band_index(cube$wavelengths, x)) else .band_mean(cube, x)
+    if (any(x < min(cube$wavelengths) | x > max(cube$wavelengths))) {
+      cli::cli_abort("Required wavelength bands not available for band ratio.", class = "hs_support_error")
+    }
+    if (length(x) == 1L) .band_matrix(cube, .hs_quant_band(cube, x)) else .band_mean(cube, x)
   }
   num <- band(numerator)
   den <- band(denominator)

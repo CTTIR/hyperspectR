@@ -1,10 +1,10 @@
 #' Convert Reflectance to Absorbance
 #'
 #' Computes `A(lambda) = -log10(R(lambda))`. Values of R at or below zero
-#' are clamped to `floor` before log transformation.
+#' become missing unless a positive sensitivity floor is supplied.
 #'
 #' @param cube An [hsi_cube] object with reflectance values.
-#' @param floor Numeric. Minimum reflectance value to prevent log(0). Default `1e-6`.
+#' @param floor Optional positive replacement for nonpositive reflectance.
 #'
 #' @return An [hsi_cube] object with absorbance values.
 #'
@@ -13,15 +13,18 @@
 #' abs_cube <- hs_absorbance(cube)
 #'
 #' @export
-hs_absorbance <- function(cube, floor = 1e-6) {
+hs_absorbance <- function(cube, floor = NULL) {
   .validate_cube(cube)
 
-  if (length(floor) != 1L || !is.finite(floor) || floor <= 0 || floor >= 1) cli::cli_abort("floor must be finite and between zero and one.")
+  if (!is.null(floor) && (length(floor) != 1L || !is.numeric(floor) || !is.finite(floor) || floor <= 0 || floor >= 1)) cli::cli_abort("floor must be finite and between zero and one.")
   domain <- cube$metadata$processing_mode %||% "unknown"
-  if (!domain %in% c("unknown", "reflectance")) cli::cli_abort("Absorbance conversion requires reflectance; current domain is {domain}.")
+  if (!identical(domain, "reflectance")) cli::cli_abort("Absorbance conversion requires reflectance; current domain is {domain}.")
+  cube <- .hs_ready(cube)
   data <- array(.pixel_matrix(cube), dim(cube$data))
   clipped <- is.finite(data) & data <= 0
-  data[clipped] <- floor
+  data[clipped | !is.finite(data)] <- NA_real_
+  if (!is.null(floor)) data[clipped] <- floor
+  cube$metadata$value_unit <- "absorbance"
   cube$metadata$absorbance_clipped <- clipped
   data <- -log10(data)
 
@@ -102,6 +105,7 @@ hs_continuum_removal <- function(cube, method = c("division", "subtraction")) {
 #'
 #' @export
 hs_resample <- function(cube, target_wavelengths, method = "linear") {
+  cube <- .hs_ready(cube)
   .validate_cube(cube)
   method <- match.arg(method, c("linear", "spline"))
 
@@ -151,6 +155,18 @@ hs_resample <- function(cube, target_wavelengths, method = "linear") {
       list(list(wavelengths = cube$wavelengths, flags = flags)))
   }
   metadata[fields] <- NULL
+  if (!is.null(metadata$native_flags)) {
+    metadata$source_native_flags <- list(wavelengths = cube$wavelengths, flags = metadata$native_flags)
+    metadata$native_flags <- NULL
+  }
+  # A resampled grid has no one-to-one native band mapping. Retain the
+  # source receipt separately and never index it as current-grid support.
+  if (!is.null(metadata[["hypermodR"]])) {
+    metadata$source_hypermodR <- metadata[["hypermodR"]]
+    metadata[["hypermodR"]] <- NULL
+  }
+  metadata$physical_gain <- metadata$physical_offset <- NULL
+  metadata$selection$bands <- NULL
   result <- hsi_cube(
     data = array(resampled, dim = c(d[1], d[2], n_new_bands)),
     wavelengths = target_wavelengths,

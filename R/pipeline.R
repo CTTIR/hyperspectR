@@ -22,7 +22,7 @@ hs_recipe <- function(steps = list(), seed = 1L) {
         (!is.null(step$args) && !is.list(step$args))) cli::cli_abort("Each recipe step needs a supported method and an args list.")
     if ("cube" %in% names(step$args)) cli::cli_abort("Recipe arguments must not replace the input cube.")
   }
-  structure(list(steps = steps, seed = as.integer(seed), schema_version = 1L), class = "hsi_recipe")
+  structure(list(steps = steps, seed = as.integer(seed), schema_version = 2L), class = "hsi_recipe")
 }
 
 .recipe_methods <- function() list(smooth = hs_smooth, snv = hs_snv, msc = hs_msc,
@@ -135,20 +135,35 @@ hs_batch <- function(manifest, recipe = hs_recipe(), out_dir,
         }
       }
       if (any(!file.exists(paths))) stop("Input file is missing.")
-      hashes <- tools::md5sum(paths)
-      fingerprint <- .object_checksum(list(input = hashes, references = references, recipe = recipe,
+      hashes <- vapply(paths, .hs_file_hash, character(1))
+      replayable <- TRUE
+      sdk <- NULL
+      if (tolower(tools::file_ext(path)) == "cu3s") {
+        rlang::check_installed("cuvis.r")
+        cuvis.r::cuvis_init(reader_args$settings_dir)
+        sdk <- cuvis.r::cuvis_version()
+        # SDK processing may depend on hidden calibration state. Never reuse
+        # a derived result where the effective references are unresolved.
+        replayable <- identical(reader_args$mode %||% "stored", "stored")
+      }
+      fingerprint <- .object_checksum(list(input = hashes, sdk = sdk, references = references, recipe = recipe,
         analysis = analysis, args = analysis_args, reader = reader_args, record = manifest[i, , drop = FALSE],
         environment = environment, implementation = implementation))
-      cached <- if (resume && file.exists(result_path)) tryCatch(readRDS(result_path), error = function(e) NULL) else NULL
+      cached <- if (resume && replayable && file.exists(result_path)) tryCatch(readRDS(result_path), error = function(e) NULL) else NULL
       if (.batch_cache_valid(cached, fingerprint, id, analysis)) {
         status <- "resumed"
       } else {
         cube <- do.call(hs_read_cube, c(list(path = path), reader_args))
-        if ("domain" %in% names(manifest)) cube$metadata$processing_mode <- as.character(manifest$domain[i])
-        processed <- hs_process(cube, recipe)
+        if ("domain" %in% names(manifest) &&
+            !identical(cube$metadata$processing_mode, as.character(manifest$domain[i]))) {
+          cli::cli_abort("Manifest domain conflicts with the reader evidence.")
+        }
+        learn <- !"partition" %in% names(manifest) ||
+          as.character(manifest$partition[i]) %in% c("train", "training")
+        processed <- hs_process(cube, recipe, learn = learn)
         fun <- switch(analysis, summary = summary.hsi_cube, beer_lambert = hs_beer_lambert, pca = hs_pca)
         result <- do.call(fun, c(list(processed$cube), analysis_args))
-        output <- list(schema_version = 1L, id = id, fingerprint = fingerprint,
+        output <- list(schema_version = 2L, id = id, fingerprint = fingerprint,
           input_checksums = hashes, input_references = references,
           manifest_record = manifest[i, , drop = FALSE], recipe = processed$recipe,
           analysis = analysis, analysis_args = analysis_args, result = result,
@@ -175,7 +190,7 @@ hs_batch <- function(manifest, recipe = hs_recipe(), out_dir,
               "output_checksum")
   if (!is.list(cached) || is.null(names(cached)) ||
       anyDuplicated(names(cached)) || !setequal(names(cached), fields) ||
-      !identical(cached$schema_version, 1L) ||
+      !identical(cached$schema_version, 2L) ||
       !identical(cached$id, id) || !identical(cached$analysis, analysis) ||
       !identical(cached$fingerprint, fingerprint) || !is.list(cached$result) ||
       !length(cached$result) || !is.character(cached$output_checksum) ||
@@ -190,7 +205,7 @@ hs_batch <- function(manifest, recipe = hs_recipe(), out_dir,
   file <- tempfile()
   on.exit(unlink(file))
   saveRDS(object, file, version = 3, compress = FALSE)
-  unname(tools::md5sum(file))
+  .hs_file_hash(file)
 }
 
 .atomic_save_rds <- function(object, path) {
@@ -208,4 +223,11 @@ hs_batch <- function(manifest, recipe = hs_recipe(), out_dir,
     if (length(path)) as.character(utils::packageVersion(package)) else NA_character_
   }, character(1))
   list(R = R.version.string, platform = R.version$platform, packages = versions)
+}
+
+
+.hs_file_hash <- function(path) {
+  con <- file(path, "rb")
+  on.exit(close(con))
+  paste0(openssl::sha256(con), collapse = "")
 }
