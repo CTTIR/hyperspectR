@@ -38,6 +38,7 @@ reference:
       - hs_dark_correct
       - hs_white_normalize
       - hs_fix_bad_pixels
+      - hs_forward_response
 
   - title: "Preprocessing"
     desc: "Spectral smoothing, normalization, and transformation"
