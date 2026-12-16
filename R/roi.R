@@ -99,7 +99,8 @@ hs_roi_polygon <- function(cube, vertices) {
 #' @return A [tibble::tibble] with columns `wavelength`, `mean`, `sd`, `median`,
 #'   `min`, `max`, `n_pixels`, `n_roi_pixels`, `valid_fraction`, and
 #'   `n_repaired_pixels`. Counts and fractions are per band; SD describes
-#'   spatial variation, not uncertainty of an independent-group mean.
+#'   spatial variation, not uncertainty of an independent-group mean. For
+#'   an unknown axis, `wavelength` is missing and `band` gives the source index.
 #'
 #' @examples
 #' cube <- hs_example_cube()
@@ -122,22 +123,26 @@ hs_roi_stats <- function(cube, roi) {
   d <- dim(cube$data)
   .validate_spatial_mask(mask, cube)
   requested_n <- sum(mask)
+  unknown <- identical(cube$metadata$wavelengths_known, FALSE)
+  axis <- if (unknown) rep(NA_real_, d[3]) else cube$wavelengths
   if (!is.null(cube$mask)) mask <- mask & cube$mask
   n_pixels <- sum(mask)
 
   if (n_pixels == 0L) {
     cli::cli_warn("ROI contains no pixels.")
-    return(tibble::tibble(
-      wavelength = cube$wavelengths,
+    result <- tibble::tibble(
+      wavelength = axis,
       mean = NA_real_, sd = NA_real_, median = NA_real_,
       min = NA_real_, max = NA_real_, n_pixels = 0L, n_roi_pixels = requested_n,
       valid_fraction = if (requested_n > 0L) 0 else NA_real_, n_repaired_pixels = 0L
-    ))
+    )
+    if (unknown) result$band <- .native_band_indices(cube)
+    return(result)
   }
 
   # Extract ROI pixels
   result <- tibble::tibble(
-    wavelength = cube$wavelengths,
+    wavelength = axis,
     mean = NA_real_,
     sd = NA_real_,
     median = NA_real_,
@@ -147,6 +152,7 @@ hs_roi_stats <- function(cube, roi) {
     valid_fraction = NA_real_, n_repaired_pixels = 0L
   )
 
+  if (unknown) result$band <- .native_band_indices(cube)
   # Reshape the cube once; masked and nonfinite values are already NA.
   selected <- which(mask)
   roi_values <- .pixel_matrix(cube)[selected, , drop = FALSE]

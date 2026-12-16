@@ -72,8 +72,9 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
   }
   arr <- w$data
   wl <- w$wavelengths
-  known <- length(wl) == dim(arr)[3] && all(is.finite(wl))
-  if (!known) wl <- tivis.r::tivis_get_wavelengths(w$profile$bands)[w$bands]
+  supplied <- length(wl) == dim(arr)[3] && all(is.finite(wl))
+  known <- supplied && !any(w$profile$evidence$wavelengths %in% c("nominal", "unavailable"))
+  if (!supplied) wl <- tivis.r::tivis_get_wavelengths(w$profile$bands)[w$bands]
   attr(arr, "wavelengths") <- NULL
   log_file <- sub("_SpecCube[.]dat$", "_meta.log", path)
   raw_meta <- tivis.r::tivis_get_metadata(log_file)
@@ -98,10 +99,8 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
   )
 
   if (verbose) {
-    cli::cli_inform(
-      "{dim(arr)[2]} cols x {dim(arr)[1]} rows x {dim(arr)[3]} bands, \\
-       {min(wl)}-{max(wl)} nm"
-    )
+    axis <- if (known) paste0(min(wl), "-", max(wl), " nm") else "wavelengths unavailable"
+    cli::cli_inform("{dim(arr)[2]} cols x {dim(arr)[1]} rows x {dim(arr)[3]} bands, {axis}")
   }
 
   hsi_cube(data = arr, wavelengths = wl, metadata = metadata)

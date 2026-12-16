@@ -80,6 +80,10 @@ both the current cube and background workers.
 
 ## Guides
 
+[Browse the illustrated guides](https://cttir.github.io/hyperspectR/articles/index.html)
+for worked checks of TIVITA band identities, Cubert reference uncertainty,
+response width, model residuals and repeated observations.
+
 | Guide | What you will learn |
 |---|---|
 | [Explore a cube](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd) | Inspect wavelengths, plot a mean spectrum and launch the Explorer. |

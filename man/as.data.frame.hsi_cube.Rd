@@ -18,7 +18,9 @@ columns \code{x}, \code{y}, and one column per band. Default \code{FALSE}.}
 \value{
 A \code{data.frame}. Wide columns are named \verb{band_<wavelength>} with the
 wavelength rounded to whole nm, or the full wavelength when rounding
-would give two bands the same name.
+would give two bands the same name. When wavelengths are unknown,
+wide names use source band indices and long results contain missing
+\code{wavelength} values and an additional \code{band} column.
 }
 \description{
 Convert hsi_cube to Data Frame

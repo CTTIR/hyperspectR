@@ -60,3 +60,29 @@ test_that("quantitative kernels and summaries agree on selected support", {
   expect_equal(summary(x)$band_counts, c(11, 0))
   expect_equal(sum(is.finite(.pixel_matrix(x, 1))), 11)
 })
+
+test_that("unknown wavelengths stay unavailable in plots, tables and ROI summaries", {
+  d <- c(3L, 4L, 3L)
+  support <- array(TRUE, d)
+  support[1:2, 1, 1] <- c(FALSE, NA)
+  b <- c(2L, 4L, 6L)
+  x <- hsi_cube(array(seq_len(prod(d)), d), c(505, 515, 525),
+    metadata = list(wavelengths_known = FALSE, selection = list(bands = b),
+                    sample_valid = support))
+  expect_identical(hs_plot_spectra(x)$data$wavelength, b)
+  expect_true(all(is.na(summary(x)$wavelength_range)))
+  expect_equal(summary(x)$band_counts, c(10, 12, 12))
+  expect_equal(summary(x[, , c(1, 3)])$band_counts, c(10, 12))
+  expect_equal(names(as.data.frame(x)), c("x", "y", "band_2", "band_4", "band_6"))
+  z <- as.data.frame(x, long = TRUE)
+  expect_true(all(is.na(z$wavelength)))
+  expect_identical(unique(z$band), b)
+  roi <- hs_roi_stats(x, matrix(TRUE, 3, 4))
+  expect_identical(roi$band, b)
+  expect_true(all(is.na(roi$wavelength)))
+  expect_equal(roi$n_pixels, c(10, 12, 12))
+  expect_error(hs_support(x, 505), "wavelength")
+  expect_equal(sum(is.na(.pixel_matrix(x, 1))), 2L)
+  x$metadata$sample_valid <- support[,,1]
+  expect_error(summary(x), "support")
+})

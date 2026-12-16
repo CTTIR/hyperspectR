@@ -18,7 +18,11 @@ print.hsi_cube <- function(x, ...) {
 
   cli::cli_h1("hsi_cube")
   cli::cli_text("Dimensions: {d[1]} rows x {d[2]} cols x {d[3]} bands")
-  cli::cli_text("Wavelengths: {round(min(wl), 1)}-{round(max(wl), 1)} nm ({d[3]} bands)")
+  if (identical(x$metadata$wavelengths_known, FALSE)) {
+    cli::cli_text("Wavelengths unavailable. Use source band indices.")
+  } else {
+    cli::cli_text("Wavelengths: {round(min(wl), 1)}-{round(max(wl), 1)} nm ({d[3]} bands)")
+  }
 
   if (!is.null(x$fwhm)) {
     cli::cli_text("FWHM: {round(mean(x$fwhm), 1)} nm (mean)")
@@ -73,17 +77,19 @@ summary.hsi_cube <- function(object, ...) {
 
   .validate_cube(object)
   pixels <- .pixel_matrix(object)
+  unknown <- identical(object$metadata$wavelengths_known, FALSE)
+  axis <- if (unknown) .native_band_indices(object) else object$wavelengths
   band_means <- colMeans(pixels, na.rm = TRUE)
   band_means[!is.finite(band_means)] <- NA_real_
   band_sds <- apply(pixels, 2L, stats::sd, na.rm = TRUE)
 
   result <- list(
     dimensions = d,
-    wavelength_range = range(object$wavelengths),
+    wavelength_range = if (unknown) c(NA_real_, NA_real_) else range(axis),
     n_bands = d[3],
     data_range = if (any(is.finite(pixels))) range(pixels, na.rm = TRUE) else c(NA_real_, NA_real_),
-    band_means = stats::setNames(band_means, .band_labels(object$wavelengths, "")),
-    band_sds = stats::setNames(band_sds, .band_labels(object$wavelengths, "")),
+    band_means = stats::setNames(band_means, .band_labels(axis, "")),
+    band_sds = stats::setNames(band_sds, .band_labels(axis, "")),
     band_counts = colSums(is.finite(pixels)),
     n_valid_pixels = sum(rowSums(is.finite(pixels)) == ncol(pixels)),
     n_total_pixels = n_pixels,
@@ -209,7 +215,9 @@ dim.hsi_cube <- function(x) {
 #'
 #' @return A `data.frame`. Wide columns are named `band_<wavelength>` with the
 #'   wavelength rounded to whole nm, or the full wavelength when rounding
-#'   would give two bands the same name.
+#'   would give two bands the same name. When wavelengths are unknown,
+#'   wide names use source band indices and long results contain missing
+#'   `wavelength` values and an additional `band` column.
 #'
 #' @examples
 #' cube <- hs_example_cube()
@@ -221,19 +229,22 @@ as.data.frame.hsi_cube <- function(x, ..., long = FALSE) {
   .validate_cube(x)
   d <- dim(x$data)
   coords <- expand.grid(y = seq_len(d[1]), x = seq_len(d[2]))
+  unknown <- identical(x$metadata$wavelengths_known, FALSE)
+  axis <- if (unknown) .native_band_indices(x) else x$wavelengths
 
   if (long) {
     # Reshape to long format
     pixel_mat <- .pixel_matrix(x)
     long_coords <- coords[rep(seq_len(nrow(coords)), each = d[3]), ]
-    long_coords$wavelength <- rep(x$wavelengths, times = nrow(coords))
+    long_coords$wavelength <- if (unknown) NA_real_ else rep(axis, times = nrow(coords))
+    if (unknown) long_coords$band <- rep(axis, times = nrow(coords))
     long_coords$value <- as.vector(t(pixel_mat))
     rownames(long_coords) <- NULL
-    long_coords[, c("x", "y", "wavelength", "value")]
+    long_coords[, c("x", "y", "wavelength", "value", if (unknown) "band")]
   } else {
     # Wide format
     pixel_mat <- .pixel_matrix(x)
-    colnames(pixel_mat) <- .band_labels(x$wavelengths)
+    colnames(pixel_mat) <- .band_labels(axis)
     cbind(coords[, c("x", "y")], as.data.frame(pixel_mat))
   }
 }
