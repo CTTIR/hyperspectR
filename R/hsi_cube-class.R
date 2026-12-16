@@ -81,7 +81,11 @@ hsi_cube <- function(data, wavelengths, fwhm = NULL, metadata = list(),
     wavelengths <- wavelengths[ord]
     data <- data[, , ord, drop = FALSE]
     if (!is.null(fwhm)) fwhm <- fwhm[ord]
-    for (field in .spectral_quality_fields()) {
+    for (field in c("physical_gain", "physical_offset")) {
+      if (length(metadata[[field]]) > 1L) metadata[[field]] <- metadata[[field]][ord]
+    }
+    if (!is.null(metadata$selection$bands)) metadata$selection$bands <- metadata$selection$bands[ord]
+    for (field in c("native_flags", .spectral_quality_fields())) {
       value <- metadata[[field]]
       if (is.array(value) && identical(unname(dim(value)), unname(dim(data)))) {
         metadata[[field]] <- value[, , ord, drop = FALSE]

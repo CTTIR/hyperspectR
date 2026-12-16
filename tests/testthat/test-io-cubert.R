@@ -46,14 +46,14 @@ test_that("hs_read_cubert reads via mocked cuvis.r (reflectance scaling)", {
     cuvis_init = function(...) invisible(NULL),
     cuvis_shutdown = function(...) invisible(NULL),
     cuvis_session = function(...) list(1),
-    cuvis_get_measurement = function(...) "mesu",
-    cuvis_get_metadata = function(...) list(
-      product_name = "FakeCam", serial_number = "SN1",
-      integration_time = 10, name = "m1"
-    ),
-    cuvis_processing_context = function(...) "ctx",
-    cuvis_reprocess = function(...) invisible(NULL),
-    cuvis_get_cube = function(...) raw_cube,
+    cuvis_session_info = function(...) list(frames = 1L, slots = 1L),
+    cuvis_read_slot = function(session, slot, mode, ...) {
+      stopifnot(mode %in% c("stored", "raw"))
+      md <- list(processing_mode = if (mode == "raw") 0L else 2L,
+                 product_name = "FakeCam", integration_time = 10)
+      list(status = "ok", before = md, after = md, frame_flags = 0L,
+           wavelengths = attr(raw_cube, "wavelengths"), values = raw_cube)
+    },
     .package = "cuvis.r"
   )
 
@@ -86,14 +86,14 @@ test_that("hs_read_cubert raw mode skips reflectance scaling and is verbose", {
     cuvis_init = function(...) invisible(NULL),
     cuvis_shutdown = function(...) invisible(NULL),
     cuvis_session = function(...) list(1),
-    cuvis_get_measurement = function(...) "mesu",
-    cuvis_get_metadata = function(...) list(
-      product_name = "FakeCam", serial_number = "SN1",
-      integration_time = 10, name = "m1"
-    ),
-    cuvis_processing_context = function(...) "ctx",
-    cuvis_reprocess = function(...) invisible(NULL),
-    cuvis_get_cube = function(...) raw_cube,
+    cuvis_session_info = function(...) list(frames = 1L, slots = 1L),
+    cuvis_read_slot = function(session, slot, mode, ...) {
+      stopifnot(mode %in% c("stored", "raw"))
+      md <- list(processing_mode = if (mode == "raw") 0L else 2L,
+                 product_name = "FakeCam", integration_time = 10)
+      list(status = "ok", before = md, after = md, frame_flags = 0L,
+           wavelengths = attr(raw_cube, "wavelengths"), values = raw_cube)
+    },
     .package = "cuvis.r"
   )
 

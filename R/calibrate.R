@@ -10,7 +10,7 @@
 #'   (lens cap measurement).
 #' @param white An [hsi_cube] object or 3D array representing the white
 #'   reference (Spectralon panel measurement).
-#' @param clamp Logical. Clamp output to `[0, 1]`. Default `TRUE`.
+#' @param clamp Logical. Default FALSE. Clamp output to `[0, 1]`.
 #'
 #' @param saturation Optional finite saturation threshold in raw data units.
 #'   Defaults to `metadata$saturation_value` when present; otherwise saturation
@@ -25,7 +25,7 @@
 #' range(cal$data)
 #'
 #' @export
-hs_calibrate <- function(cube, dark, white, clamp = TRUE, saturation = NULL) {
+hs_calibrate <- function(cube, dark, white, clamp = FALSE, saturation = NULL) {
   .validate_cube(cube)
 
   dark_data <- .extract_cal_data(dark, cube)
@@ -67,6 +67,8 @@ hs_calibrate <- function(cube, dark, white, clamp = TRUE, saturation = NULL) {
 
   cube$data <- cal_data
   cube$metadata$processing_mode <- "reflectance"
+  cube$metadata$encoding <- "fraction"
+  cube$metadata$value_unit <- "fraction"
   cube$metadata$calibrated <- TRUE
   cube$metadata$calibration_invalid <- invalid
   cube$mask <- .spatial_map(.valid_pixels(cube), cube)

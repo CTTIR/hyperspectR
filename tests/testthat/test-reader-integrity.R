@@ -240,11 +240,14 @@ test_that("Cubert session bounds precede measurement access and exact indices su
   local_mocked_bindings(
     cuvis_init = function(...) invisible(NULL),
     cuvis_session = function(...) list(1, 2),
-    cuvis_get_measurement = function(session, index) { seen <<- c(seen, index); "measurement" },
-    cuvis_get_metadata = function(...) list(),
-    cuvis_processing_context = function(...) "context",
-    cuvis_reprocess = function(...) invisible(NULL),
-    cuvis_get_cube = function(...) cube,
+    cuvis_session_info = function(...) list(frames = 2L, slots = 2L),
+    cuvis_read_slot = function(session, slot, mode, ...) {
+      seen <<- c(seen, slot)
+      md <- list(processing_mode = if (mode == "raw") 0L else 2L,
+                 product_name = "FakeCam", integration_time = 10)
+      list(status = "ok", before = md, after = md, frame_flags = 0L,
+           wavelengths = attr(cube, "wavelengths"), values = cube)
+    },
     .package = "cuvis.r"
   )
   expect_error(hs_read_cubert(path, index = 3, verbose = FALSE), "exceeds")

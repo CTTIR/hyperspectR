@@ -4,7 +4,7 @@
 \alias{hs_calibrate}
 \title{Calibrate Raw HSI Data to Reflectance}
 \usage{
-hs_calibrate(cube, dark, white, clamp = TRUE, saturation = NULL)
+hs_calibrate(cube, dark, white, clamp = FALSE, saturation = NULL)
 }
 \arguments{
 \item{cube}{An \link{hsi_cube} object with raw data.}
@@ -15,7 +15,7 @@ hs_calibrate(cube, dark, white, clamp = TRUE, saturation = NULL)
 \item{white}{An \link{hsi_cube} object or 3D array representing the white
 reference (Spectralon panel measurement).}
 
-\item{clamp}{Logical. Clamp output to \verb{[0, 1]}. Default \code{TRUE}.}
+\item{clamp}{Logical. Default FALSE. Clamp output to \verb{[0, 1]}.}
 
 \item{saturation}{Optional finite saturation threshold in raw data units.
 Defaults to \code{metadata$saturation_value} when present; otherwise saturation

@@ -140,7 +140,21 @@ dim.hsi_cube <- function(x) {
   new_mask <- if (!is.null(x$mask)) x$mask[i, j, drop = FALSE] else NULL
 
   metadata <- x$metadata
-  for (field in c("region_map", "repair_mask", "defect_mask")) {
+  if (!is.null(metadata$native_flags)) metadata$native_flags <- metadata$native_flags[i, j, k, drop = FALSE]
+  if (!is.null(metadata$source_native_flags)) {
+    metadata$source_native_flags$flags <- metadata$source_native_flags$flags[i, j, , drop = FALSE]
+  }
+  if (!is.null(metadata$selection)) {
+    for (field in c("rows", "cols", "bands")) {
+      axis <- switch(field, rows = 1L, cols = 2L, bands = 3L)
+      sel <- list(i, j, k)[[axis]]
+      metadata$selection[[field]] <- (metadata$selection[[field]] %||% seq_len(d[axis]))[sel]
+    }
+  }
+  for (field in c("physical_gain", "physical_offset")) {
+    if (length(metadata[[field]]) > 1L) metadata[[field]] <- metadata[[field]][k]
+  }
+  for (field in c("native_quality", "region_map", "repair_mask", "defect_mask")) {
     if (is.matrix(metadata[[field]]) && identical(unname(dim(metadata[[field]])), unname(d[1:2]))) metadata[[field]] <- metadata[[field]][i, j, drop = FALSE]
   }
   for (field in .spectral_quality_fields()) {

@@ -46,6 +46,8 @@ reference:
       - hs_snv
       - hs_msc
       - hs_derivative
+      - hs_physical
+      - hs_support
       - hs_absorbance
       - hs_continuum_removal
       - hs_resample

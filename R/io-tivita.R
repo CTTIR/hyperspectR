@@ -17,9 +17,11 @@
 #'   (default) reads all bands.
 #' @param verbose Logical. Print progress messages. Default `TRUE`.
 #'
-#' @return An [hsi_cube] object. Values are calibrated reflectance, normally
-#'   within `[0, 1]` but not clamped, since specular regions legitimately
-#'   exceed it.
+#' @param profile Optional declared profile from tivis.r.
+#' @param space Native storage coordinates or explicitly registered display layout.
+#' @param rows,cols Optional one-based spatial indices.
+#' @return An [hsi_cube] preserving native floats. A nominal axis without
+#'   independent evidence is labelled unknown for quantitative operations.
 #'
 #' @seealso [hs_read_cube()] for extension-based dispatch,
 #'   [hs_read_cubert()] for Cubert session files.
@@ -31,7 +33,9 @@
 #' }
 #'
 #' @export
-hs_read_tivita <- function(path, bands = NULL, verbose = TRUE) {
+hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
+                           space = c("storage", "display"), rows = NULL, cols = NULL) {
+  space <- match.arg(space)
   rlang::check_installed("tivis.r",
     reason = "to read TIVITA .dat recordings",
     action = function(pkg, ...) {
@@ -48,10 +52,16 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE) {
 
   if (verbose) cli::cli_inform("Reading TIVITA cube: {.file {basename(path)}}")
 
-  arr <- tivis.r::tivis_read_cube(path, bands = bands)
-  wl <- attr(arr, "wavelengths")
+  if (!"tivis_read_window" %in% getNamespaceExports("tivis.r")) {
+    cli::cli_abort("Update tivis.r to a version providing tivis_read_window().")
+  }
+  w <- tivis.r::tivis_read_window(path, rows = rows, cols = cols, bands = bands,
+                                 profile = profile, space = space)
+  arr <- w$data
+  wl <- w$wavelengths
+  known <- length(wl) == dim(arr)[3] && all(is.finite(wl))
+  if (!known) wl <- tivis.r::tivis_get_wavelengths(w$profile$bands)[w$bands]
   attr(arr, "wavelengths") <- NULL
-
   log_file <- sub("_SpecCube[.]dat$", "_meta.log", path)
   raw_meta <- tivis.r::tivis_get_metadata(log_file)
   refs <- tivis.r::tivis_reference_images(path)
@@ -60,7 +70,12 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE) {
     source = "TIVITA",
     file = path,
     timestamp = tivis.r::tivis_parse_timestamp(basename(path)),
-    processing_mode = "reflectance",
+    processing_mode = if (identical(w$profile$value_unit, "reflectance")) "reflectance" else "unknown",
+    wavelengths_known = known, wavelength_evidence = w$profile$evidence$wavelengths,
+    encoding = "linear", physical_gain = w$profile$scale, physical_offset = 0,
+    ambient = w$qc$ambient, ambient_pixels = w$qc$ambient_pixels, log_status = w$qc$log_status,
+    native_flags = w$flags, profile = w$profile, space = space,
+    selection = list(rows = w$source_rows, cols = w$source_cols, bands = w$bands),
     vendor_mode = raw_meta$Aufnahme$Aufnahmemodus %||% NA_character_,
     camera_id = raw_meta$Camera$CamID %||% NA_character_,
     integration_time = raw_meta$Camera$Exposure %||% NA_real_,
