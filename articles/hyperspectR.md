@@ -12,6 +12,10 @@ MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.or
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperspectR](https://github.com/CTTIR/hyperspectR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 ### Installation
 
 ``` r
@@ -151,12 +155,25 @@ own colour bar.](hyperspectR_files/figure-html/unnamed-chunk-11-1.png)
 
 ### Interactive Exploration
 
-Launch the Shiny app for interactive analysis:
+Open the **Viewer** with the same example cube. Install the optional
+packages once, then start the app in an interactive R session.
 
 ``` r
 
-hs_run_app(cube)
+install.packages(c("shiny", "bslib", "callr"))
+hyperspectR::hs_run_app(cube)
 ```
+
+Select **RGB Composite** to compare three measured channels. In
+**Spectra**, choose **Click on Image**, select a pixel and export its
+coordinates and spectral values as CSV. In **Export**, the PNG retains
+the current view and the ENVI archive contains the full current cube
+with provenance.
+
+The Explorer displays one cube at a time. For a sequence, check the
+original slots, timing and quality masks in the [recorded sequence
+guide](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd)
+before selecting a frame.
 
 ### Next Steps
 

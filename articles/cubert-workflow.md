@@ -12,6 +12,10 @@ MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.or
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperspectR](https://github.com/CTTIR/hyperspectR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 ``` r
 
 library(hyperspectR)

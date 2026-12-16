@@ -105,6 +105,7 @@
 <!-- cttir-vignette-logo: end -->
 <!-- badges: start -->
 <p><a href="https://github.com/CTTIR/hyperspectR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/CTTIR/hyperspectR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://cttir.github.io/hyperspectR/"><img src="https://github.com/CTTIR/hyperspectR/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="https://app.codecov.io/gh/CTTIR/hyperspectR?branch=main" class="external-link"><img src="https://codecov.io/gh/CTTIR/hyperspectR/branch/main/graph/badge.svg" alt="Codecov test coverage"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <!-- badges: end --></p>
+<p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperspectR" class="external-link">hyperspectR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
 <div class="section level3">
 <h3 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h3>
@@ -207,9 +208,21 @@ measurements:</p>
 <div class="section level3">
 <h3 id="interactive-exploration">Interactive Exploration<a class="anchor" aria-label="anchor" href="#interactive-exploration"></a>
 </h3>
-<p>Launch the Shiny app for interactive analysis:</p>
+<p>Open the <strong>Viewer</strong> with the same example cube. Install
+the optional packages once, then start the app in an interactive R
+session.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hs_run_app.html">hs_run_app</a></span><span class="op">(</span><span class="va">cube</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"callr"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">hyperspectR</span><span class="fu">::</span><span class="fu"><a href="../reference/hs_run_app.html">hs_run_app</a></span><span class="op">(</span><span class="va">cube</span><span class="op">)</span></span></code></pre></div>
+<p>Select <strong>RGB Composite</strong> to compare three measured
+channels. In <strong>Spectra</strong>, choose <strong>Click on
+Image</strong>, select a pixel and export its coordinates and spectral
+values as CSV. In <strong>Export</strong>, the PNG retains the current
+view and the ENVI archive contains the full current cube with
+provenance.</p>
+<p>The Explorer displays one cube at a time. For a sequence, check the
+original slots, timing and quality masks in the <a href="https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd" class="external-link">recorded
+sequence guide</a> before selecting a frame.</p>
 </div>
 <div class="section level3">
 <h3 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>

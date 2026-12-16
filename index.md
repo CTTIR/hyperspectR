@@ -3,6 +3,10 @@
 Zenodo DOI reserved for the release: `10.5281/zenodo.21889940` (not yet
 published).
 
+[CTTIR](https://cttir.github.io/website/) · [Hyperspectral
+imaging](https://cttir.github.io/website/projects/hsi-tissue-characterization/)
+· [hyperloom](https://github.com/CTTIR/hyperloom)
+
 **hyperspectR** provides R workflows for hyperspectral research: file
 import, calibration, spectral processing, model fitting, inspection and
 reproducible exports. Version **0.3.0** produces research outputs;
@@ -34,7 +38,7 @@ articles additionally requires knitr, rmarkdown and Pandoc. Optional
 readers and analysis backends are checked when their functions are
 called.
 
-## Quick start
+## Quickstart
 
 ``` r
 
@@ -57,18 +61,32 @@ hs_plot_index(sto2, title = "Fitted Hb fraction (%)", palette = "sto2")
 hs_plot_clinical(cube)
 ```
 
-For the optional interactive explorer, install its runtime dependencies
-once, then launch it in an interactive R session:
+### Explore the cube in Shiny
+
+Run the Explorer locally with a synthetic 30 × 30 scene. The **Viewer**
+starts on a single wavelength. Switch to **RGB Composite** or open
+**Spectra** to compare the mean curve with selected pixels.
 
 ``` r
 
-install.packages(c("shiny", "bslib", "callr"), repos = "https://cloud.r-project.org")
-hyperspectR::hs_run_app(hyperspectR::hs_example_cube())
+install.packages(c("shiny", "bslib", "callr"))
+hyperspectR::hs_run_app()
 ```
 
-The default example is synthetic. Recording uploads and background
-workers must fit available memory; `max_upload_mb` sets the upload limit
-in MiB.
+Supply an existing cube with `hyperspectR::hs_run_app(cube)`. The
+`max_upload_mb` argument sets the upload limit in MiB. Allow memory for
+both the current cube and background workers.
+
+## Guides
+
+| Guide | What you will learn |
+|----|----|
+| [Explore a cube](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd) | Inspect wavelengths, plot a mean spectrum and launch the Explorer. |
+| [Cubert and ENVI](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/cubert-workflow.Rmd) | Read an ENVI pair, check calibration inputs and save a processed cube. |
+| [Research indices](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/biomedical-indices.Rmd) | Interpret haemoglobin fits, band ratios and their limitations. |
+| [Simulated surgical field](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/intraop-oxygenation.Rmd) | Compare regions, fit chromophores and inspect principal components. |
+| [Simulated tissue contrast](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/compartment-syndrome.Rmd) | Compare two regions on a controlled synthetic scene. |
+| [Recorded sequences](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd) | Inspect original slots, missing frames and quality masks before analysis. |
 
 ## Features
 

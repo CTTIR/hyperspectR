@@ -81,6 +81,7 @@
 <!-- badges: start -->
 
 <p>Zenodo DOI reserved for the release: <code>10.5281/zenodo.21889940</code> (not yet published).</p>
+<p><a href="https://cttir.github.io/website/" class="external-link">CTTIR</a> · <a href="https://cttir.github.io/website/projects/hsi-tissue-characterization/" class="external-link">Hyperspectral imaging</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">hyperloom</a></p>
 <p><strong>hyperspectR</strong> provides R workflows for hyperspectral research: file import, calibration, spectral processing, model fitting, inspection and reproducible exports. Version <strong>0.3.0</strong> produces research outputs; camera-specific and clinical accuracy require independent validation.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -95,7 +96,7 @@
 <p>These commands install required dependencies without updating unrelated packages. Update a dependency explicitly if an installed version is below its declared minimum. A source installation of compiled dependencies requires the platform’s R development toolchain. Building articles additionally requires knitr, rmarkdown and Pandoc. Optional readers and analysis backends are checked when their functions are called.</p>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="quickstart">Quickstart<a class="anchor" aria-label="anchor" href="#quickstart"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/hyperspectR" class="external-link">hyperspectR</a></span><span class="op">)</span></span>
@@ -115,11 +116,55 @@
 <span></span>
 <span><span class="co"># Research panel display; these are not vendor clinical indices</span></span>
 <span><span class="fu"><a href="reference/hs_plot_clinical.html">hs_plot_clinical</a></span><span class="op">(</span><span class="va">cube</span><span class="op">)</span></span></code></pre></div>
-<p>For the optional interactive explorer, install its runtime dependencies once, then launch it in an interactive R session:</p>
+<div class="section level3">
+<h3 id="explore-the-cube-in-shiny">Explore the cube in Shiny<a class="anchor" aria-label="anchor" href="#explore-the-cube-in-shiny"></a>
+</h3>
+<p>Run the Explorer locally with a synthetic 30 × 30 scene. The <strong>Viewer</strong> starts on a single wavelength. Switch to <strong>RGB Composite</strong> or open <strong>Spectra</strong> to compare the mean curve with selected pixels.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"callr"</span><span class="op">)</span>, repos <span class="op">=</span> <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
-<span><span class="fu">hyperspectR</span><span class="fu">::</span><span class="fu"><a href="reference/hs_run_app.html">hs_run_app</a></span><span class="op">(</span><span class="fu">hyperspectR</span><span class="fu">::</span><span class="fu"><a href="reference/hs_example_cube.html">hs_example_cube</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The default example is synthetic. Recording uploads and background workers must fit available memory; <code>max_upload_mb</code> sets the upload limit in MiB.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"callr"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">hyperspectR</span><span class="fu">::</span><span class="fu"><a href="reference/hs_run_app.html">hs_run_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Supply an existing cube with <code>hyperspectR::hs_run_app(cube)</code>. The <code>max_upload_mb</code> argument sets the upload limit in MiB. Allow memory for both the current cube and background workers.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Guide</th>
+<th>What you will learn</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd" class="external-link">Explore a cube</a></td>
+<td>Inspect wavelengths, plot a mean spectrum and launch the Explorer.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/cubert-workflow.Rmd" class="external-link">Cubert and ENVI</a></td>
+<td>Read an ENVI pair, check calibration inputs and save a processed cube.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/biomedical-indices.Rmd" class="external-link">Research indices</a></td>
+<td>Interpret haemoglobin fits, band ratios and their limitations.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/intraop-oxygenation.Rmd" class="external-link">Simulated surgical field</a></td>
+<td>Compare regions, fit chromophores and inspect principal components.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/compartment-syndrome.Rmd" class="external-link">Simulated tissue contrast</a></td>
+<td>Compare two regions on a controlled synthetic scene.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd" class="external-link">Recorded sequences</a></td>
+<td>Inspect original slots, missing frames and quality masks before analysis.</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
 <h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
