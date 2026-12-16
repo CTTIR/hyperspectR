@@ -41,6 +41,10 @@ Radiometric calibration and correction
 
 - [`hs_calibrate()`](https://cttir.github.io/hyperspectR/reference/hs_calibrate.md)
   : Calibrate Raw HSI Data to Reflectance
+- [`hs_reference_calibrate()`](https://cttir.github.io/hyperspectR/reference/hs_reference_calibrate.md)
+  [`hs_reference_validate()`](https://cttir.github.io/hyperspectR/reference/hs_reference_calibrate.md)
+  : Compute reflectance and standard uncertainty from matched raw
+  exposures
 - [`hs_dark_correct()`](https://cttir.github.io/hyperspectR/reference/hs_dark_correct.md)
   : Apply Dark Current Correction
 - [`hs_white_normalize()`](https://cttir.github.io/hyperspectR/reference/hs_white_normalize.md)

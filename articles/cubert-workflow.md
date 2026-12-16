@@ -61,23 +61,62 @@ print(cube)
 #> acquisition_time, region_map, sto2_ground_truth, seed
 ```
 
-## Step 2: Calibration
+## Step 2. Reference calibration from linear counts
 
-Apply dark current subtraction and white reference normalization:
+A stored reflectance cube has already undergone processing. Use
+[`hs_physical()`](https://cttir.github.io/hyperspectR/reference/hs_physical.md)
+to check its encoding and quality before quantitative use. A warning on
+the stored measurement survives SDK reprocessing. Do not feed stored
+reflectance through a second dark or white correction.
+
+For this worked example we generate three separate raw exposures from
+the simulated scene. All digests, settings, uncertainties and thresholds
+below are synthetic. For recordings, verify exposure identities,
+detector linearity, temperature, the panel certificate and the
+acquisition protocol independently. Use measured quality masks and flags
+for every exposure.
 
 ``` r
 
-# Simulate dark and white references
-dark_data <- array(0.02, dim(cube$data))
-white_data <- array(0.95, dim(cube$data))
-dark <- hsi_cube(dark_data, cube$wavelengths)
-white <- hsi_cube(white_data, cube$wavelengths)
-
-# Demonstrate the calibration arithmetic (these references are synthetic)
-calibrated <- hs_calibrate(cube, dark, white)
-range(calibrated$data)
-#> [1] -0.0001928245  0.7640440072
+d <- dim(cube$data)
+capture <- function(counts, role, key) {
+  ref <- list(role = role, source_sha256 = strrep(key, 64),
+    sensor_id = "demo", grid_id = "grid", response_id = "bands",
+    setup_id = "bench", integration_time_ms = 25, gain = 1,
+    temperature_c = 20, linear = TRUE, verified = TRUE)
+  hsi_cube(array(counts, d), cube$wavelengths, cube$fwhm,
+    metadata = list(processing_mode = "raw", encoding = "linear",
+      sample_valid = array(TRUE, d), frame_flags = 0L, reference = ref),
+    mask = matrix(TRUE, d[1], d[2]))
+}
+panel <- data.frame(wavelength = cube$wavelengths, reflectance = .95)
+u <- list(signal = array(2, d), dark = array(1, d),
+          white = array(3, d), panel = rep(.002, d[3]))
+rules <- list(id = "demo", evidence = "test design", panel_id = "P",
+  panel_evidence = "test certificate", independent = TRUE, min_span = 100,
+  min_snr = 5, saturation = 4095, max_uncertainty = .05,
+  max_temperature_delta = 1)
+z <- hs_reference_calibrate(
+  capture(100 + (2000 / .95) * cube$data, "signal", "a"),
+  capture(100, "dark", "b"), capture(2100, "white", "c"), panel, u, rules)
+hs_reference_validate(z)
+calibrated <- z$cube
+range(calibrated$data, na.rm = TRUE)
+#> [1] 0.01982067 0.73056093
+range(z$uncertainty, na.rm = TRUE)
+#> [1] 0.001058295 0.002116819
+table(z$valid, useNA = "always")
+#> 
+#>  TRUE  <NA> 
+#> 54900     0
 ```
+
+Archive the complete result and retain its digest independently.
+Standard uncertainties describe individual samples under an
+independent-input model. The same dark exposure affects both differences
+in the ratio. Shared panel errors also correlate pixels. Quantifying
+uncertainty after smoothing or computing indices requires an additional
+propagation model.
 
 ## Step 3: Preprocessing
 

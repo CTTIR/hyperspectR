@@ -1,9 +1,12 @@
 # Calibrate Raw HSI Data to Reflectance
 
 Applies dark current subtraction and white reference normalization:
-`R(x,y,lambda) = (raw - dark) / (white - dark)`. Values are clamped to
-`[0, 1]` unless `clamp = FALSE`. Nonfinite input or intermediate values
-remain missing and are recorded as invalid; clamping never repairs them.
+`R(x,y,lambda) = (raw - dark) / (white - dark)`. Values remain unclamped
+by default. Nonfinite input or intermediate values remain missing. This
+arithmetic assumes a unit panel. For instrument recordings use
+[`hs_reference_calibrate()`](https://cttir.github.io/hyperspectR/reference/hs_reference_calibrate.md)
+with independent raw exposure evidence. An existing reflectance cube
+cannot serve as raw signal or reference.
 
 ## Usage
 
@@ -51,10 +54,10 @@ object with reflectance values.
 ## Examples
 
 ``` r
-cube <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0)
+cube <- hsi_cube(array(0.5, c(10, 10, 2)), c(500, 600))
 dark <- hsi_cube(array(0.01, dim(cube$data)), cube$wavelengths)
 white <- hsi_cube(array(0.95, dim(cube$data)), cube$wavelengths)
 cal <- hs_calibrate(cube, dark, white)
 range(cal$data)
-#> [1] 0.04255319 0.73404255
+#> [1] 0.5212766 0.5212766
 ```

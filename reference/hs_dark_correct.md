@@ -30,7 +30,7 @@ object with dark-corrected values.
 ## Examples
 
 ``` r
-cube <- hs_simulate_cube(rows = 10, cols = 10, noise_sd = 0)
+cube <- hsi_cube(array(0.5, c(10, 10, 2)), c(500, 600))
 dark <- hsi_cube(array(0.01, dim(cube$data)), cube$wavelengths)
 corrected <- hs_dark_correct(cube, dark)
 ```

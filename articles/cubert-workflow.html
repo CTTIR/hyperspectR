@@ -144,20 +144,57 @@ this demonstration’s defaults.</p>
 <span><span class="co">#&gt; acquisition_time, region_map, sto2_ground_truth, seed</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="step-2-calibration">Step 2: Calibration<a class="anchor" aria-label="anchor" href="#step-2-calibration"></a>
+<h2 id="step-2--reference-calibration-from-linear-counts">Step 2. Reference calibration from linear counts<a class="anchor" aria-label="anchor" href="#step-2--reference-calibration-from-linear-counts"></a>
 </h2>
-<p>Apply dark current subtraction and white reference normalization:</p>
+<p>A stored reflectance cube has already undergone processing. Use
+<code><a href="../reference/hs_physical.html">hs_physical()</a></code> to check its encoding and quality before
+quantitative use. A warning on the stored measurement survives SDK
+reprocessing. Do not feed stored reflectance through a second dark or
+white correction.</p>
+<p>For this worked example we generate three separate raw exposures from
+the simulated scene. All digests, settings, uncertainties and thresholds
+below are synthetic. For recordings, verify exposure identities,
+detector linearity, temperature, the panel certificate and the
+acquisition protocol independently. Use measured quality masks and flags
+for every exposure.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Simulate dark and white references</span></span>
-<span><span class="va">dark_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">white_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0.95</span>, <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dark</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hsi_cube.html">hsi_cube</a></span><span class="op">(</span><span class="va">dark_data</span>, <span class="va">cube</span><span class="op">$</span><span class="va">wavelengths</span><span class="op">)</span></span>
-<span><span class="va">white</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hsi_cube.html">hsi_cube</a></span><span class="op">(</span><span class="va">white_data</span>, <span class="va">cube</span><span class="op">$</span><span class="va">wavelengths</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Demonstrate the calibration arithmetic (these references are synthetic)</span></span>
-<span><span class="va">calibrated</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_calibrate.html">hs_calibrate</a></span><span class="op">(</span><span class="va">cube</span>, <span class="va">dark</span>, <span class="va">white</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">calibrated</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -0.0001928245  0.7640440072</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="va">capture</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">counts</span>, <span class="va">role</span>, <span class="va">key</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>role <span class="op">=</span> <span class="va">role</span>, source_sha256 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="va">key</span>, <span class="fl">64</span><span class="op">)</span>,</span>
+<span>    sensor_id <span class="op">=</span> <span class="st">"demo"</span>, grid_id <span class="op">=</span> <span class="st">"grid"</span>, response_id <span class="op">=</span> <span class="st">"bands"</span>,</span>
+<span>    setup_id <span class="op">=</span> <span class="st">"bench"</span>, integration_time_ms <span class="op">=</span> <span class="fl">25</span>, gain <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    temperature_c <span class="op">=</span> <span class="fl">20</span>, linear <span class="op">=</span> <span class="cn">TRUE</span>, verified <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/hsi_cube.html">hsi_cube</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="va">counts</span>, <span class="va">d</span><span class="op">)</span>, <span class="va">cube</span><span class="op">$</span><span class="va">wavelengths</span>, <span class="va">cube</span><span class="op">$</span><span class="va">fwhm</span>,</span>
+<span>    metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>processing_mode <span class="op">=</span> <span class="st">"raw"</span>, encoding <span class="op">=</span> <span class="st">"linear"</span>,</span>
+<span>      sample_valid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="va">d</span><span class="op">)</span>, frame_flags <span class="op">=</span> <span class="fl">0L</span>, reference <span class="op">=</span> <span class="va">ref</span><span class="op">)</span>,</span>
+<span>    mask <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="va">d</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">d</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>wavelength <span class="op">=</span> <span class="va">cube</span><span class="op">$</span><span class="va">wavelengths</span>, reflectance <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>signal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">2</span>, <span class="va">d</span><span class="op">)</span>, dark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">d</span><span class="op">)</span>,</span>
+<span>          white <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">3</span>, <span class="va">d</span><span class="op">)</span>, panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">.002</span>, <span class="va">d</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"demo"</span>, evidence <span class="op">=</span> <span class="st">"test design"</span>, panel_id <span class="op">=</span> <span class="st">"P"</span>,</span>
+<span>  panel_evidence <span class="op">=</span> <span class="st">"test certificate"</span>, independent <span class="op">=</span> <span class="cn">TRUE</span>, min_span <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  min_snr <span class="op">=</span> <span class="fl">5</span>, saturation <span class="op">=</span> <span class="fl">4095</span>, max_uncertainty <span class="op">=</span> <span class="fl">.05</span>,</span>
+<span>  max_temperature_delta <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hs_reference_calibrate.html">hs_reference_calibrate</a></span><span class="op">(</span></span>
+<span>  <span class="fu">capture</span><span class="op">(</span><span class="fl">100</span> <span class="op">+</span> <span class="op">(</span><span class="fl">2000</span> <span class="op">/</span> <span class="fl">.95</span><span class="op">)</span> <span class="op">*</span> <span class="va">cube</span><span class="op">$</span><span class="va">data</span>, <span class="st">"signal"</span>, <span class="st">"a"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">capture</span><span class="op">(</span><span class="fl">100</span>, <span class="st">"dark"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu">capture</span><span class="op">(</span><span class="fl">2100</span>, <span class="st">"white"</span>, <span class="st">"c"</span><span class="op">)</span>, <span class="va">panel</span>, <span class="va">u</span>, <span class="va">rules</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/hs_reference_calibrate.html">hs_reference_validate</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span></span>
+<span><span class="va">calibrated</span> <span class="op">&lt;-</span> <span class="va">z</span><span class="op">$</span><span class="va">cube</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">calibrated</span><span class="op">$</span><span class="va">data</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.01982067 0.73056093</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">z</span><span class="op">$</span><span class="va">uncertainty</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.001058295 0.002116819</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">z</span><span class="op">$</span><span class="va">valid</span>, useNA <span class="op">=</span> <span class="st">"always"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  TRUE  &lt;NA&gt; </span></span>
+<span><span class="co">#&gt; 54900     0</span></span></code></pre></div>
+<p>Archive the complete result and retain its digest independently.
+Standard uncertainties describe individual samples under an
+independent-input model. The same dark exposure affects both differences
+in the ratio. Shared panel errors also correlate pixels. Quantifying
+uncertainty after smoothing or computing indices requires an additional
+propagation model.</p>
 </div>
 <div class="section level2">
 <h2 id="step-3-preprocessing">Step 3: Preprocessing<a class="anchor" aria-label="anchor" href="#step-3-preprocessing"></a>
