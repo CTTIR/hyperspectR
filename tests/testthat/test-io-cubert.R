@@ -100,3 +100,52 @@ test_that("hs_read_cubert raw mode skips reflectance scaling and is verbose", {
   expect_equal(unique(as.vector(cube$data)), 5000)
   expect_equal(cube$metadata$processing_mode, "raw")
 })
+
+test_that("reprocessing cannot clear an original Cubert reference warning", {
+  skip_if_not_installed("cuvis.r")
+  fake <- withr::local_tempfile()
+  writeLines("session", fake)
+  local_mocked_bindings(.hs_cubert_api = function() list(
+    cuvis_init = function(...) NULL,
+    cuvis_session = function(...) list(1),
+    cuvis_read_slot = function(session, slot, mode, ...) {
+      list(status = "ok", before = list(measurement_flags = 2L, processing_mode = 2L),
+           after = list(measurement_flags = 0L, processing_mode = 2L),
+           frame_flags = 0L, quality = matrix(0L, 1, 2),
+           stored_quality = matrix(c(24L, 0L), 1),
+           wavelengths = c(530, 610), values = array(5000, c(1, 2, 2)))
+    }
+  ))
+  z <- hs_read_cubert(fake, mode = "reflectance", slot = 1L, verbose = FALSE)
+  expect_identical(z$metadata$stored_flags, 2L)
+  expect_identical(z$metadata$frame_flags, 0L)
+  expect_error(hs_physical(z), class = "hs_quality_error")
+  expect_equal(summary(z)$band_counts, c(0, 0))
+  expect_identical(z$metadata$stored_quality, matrix(c(24L, 0L), 1))
+  expect_equal(summary(hs_physical(z, "exploratory"))$band_counts, c(1, 1))
+})
+
+test_that("a lost original plane cannot grant strict support", {
+  skip_if_not_installed("cuvis.r")
+  fake <- withr::local_tempfile()
+  writeLines("session", fake)
+  local_mocked_bindings(.hs_cubert_api = function() list(
+    cuvis_init = function(...) NULL,
+    cuvis_session = function(...) list(1),
+    cuvis_read_slot = function(session, slot, mode, ...) {
+      md <- list(measurement_flags = 0L, processing_mode = 2L)
+      list(status = "ok", before = md, after = md, frame_flags = 0L,
+           provenance = list(stored_quality_status = status),
+           quality = matrix(0L, 1, 2), wavelengths = c(530, 610),
+           values = array(5000, c(1, 2, 2)))
+    }
+  ))
+  read <- function() hs_read_cubert(fake, mode = "reflectance", slot = 1L, verbose = FALSE)
+  for (status in c("missing_plane", "grid_mismatch")) {
+    z <- read()
+    expect_error(hs_physical(z), class = "hs_quality_error")
+    expect_equal(summary(z)$band_counts, c(0, 0))
+  }
+  status <- "no_stored_image"
+  expect_equal(summary(hs_physical(read()))$band_counts, c(2, 2))
+})

@@ -159,6 +159,12 @@ hs_resample <- function(cube, target_wavelengths, method = "linear") {
     metadata$source_native_flags <- list(wavelengths = cube$wavelengths, flags = metadata$native_flags)
     metadata$native_flags <- NULL
   }
+  # A resampled grid has no one-to-one native band mapping. Retain the
+  # source receipt separately and never index it as current-grid support.
+  if (!is.null(metadata[["hypermodR"]])) {
+    metadata$source_hypermodR <- metadata[["hypermodR"]]
+    metadata[["hypermodR"]] <- NULL
+  }
   metadata$physical_gain <- metadata$physical_offset <- NULL
   metadata$selection$bands <- NULL
   result <- hsi_cube(

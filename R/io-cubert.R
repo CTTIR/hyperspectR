@@ -94,6 +94,13 @@ hs_read_cubert <- function(path, index = 1L,
                    "2" = "reflectance", "3" = "spectral_radiance", "5" = "preview", "unknown")
   if (!length(read$wavelengths)) cli::cli_abort("Missing spectral wavelength axis.")
   q <- read$quality
+  original <- read[["stored_quality"]]
+  status <- read$provenance$stored_quality_status
+  if (mode != "stored" && !identical(status, "no_stored_image") &&
+      (is.null(original) || (!is.null(status) && !identical(status, "available")))) {
+    # A missing original plane or incompatible grid cannot certify support.
+    original <- matrix(NA_integer_, dim(read$values)[1], dim(read$values)[2])
+  }
   meta <- list(source = "Cubert", camera = md$product_name, serial = md$serial_number,
     source_file = normalizePath(path), processing_mode = domain,
     sdk_mode = md$processing_mode, sdk_source_mode = read$before$processing_mode,
@@ -101,10 +108,13 @@ hs_read_cubert <- function(path, index = 1L,
     measurement_name = md$name, measurement_index = index, slot = as.integer(slot),
     sdk_frame_id = md$measurement_frame_id, capture_time_ms = md$capture_time,
     source_sequence = md$session_info_sequence_no, frame_flags = read$frame_flags,
-    native_quality = q, selection = read$selection, sdk_provenance = read$provenance,
+    stored_flags = read$before$measurement_flags %||%
+      (if (mode == "stored") read$frame_flags else NA_integer_),
+    native_quality = q, stored_quality = original,
+    selection = read$selection, sdk_provenance = read$provenance,
     encoding = if (domain == "reflectance") "cuvis_uint16" else "native")
   ans <- hsi_cube(read$values, as.numeric(read$wavelengths), metadata = meta,
-                  mask = if (is.null(q)) NULL else q == 0L)
+                  mask = if (is.null(q)) NULL else q == 0L & !is.na(q))
   if (domain == "reflectance") {
     ans <- hs_physical(ans, "exploratory")
     # Require explicit opt-in before subsequent quantitative use of flagged frames.

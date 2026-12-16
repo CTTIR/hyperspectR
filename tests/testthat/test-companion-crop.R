@@ -35,3 +35,23 @@ test_that("per-sample validity stays aligned through singleton crops", {
   expect_equal(summary(x[1, 2, 2])$band_counts, 0)
   expect_identical(x$data, array(1:24, c(3, 4, 2)))
 })
+
+test_that("quantitative kernels and summaries agree on selected support", {
+  x <- hsi_cube(array(seq_len(24), c(3, 4, 2)), c(510, 610))
+  v <- array(TRUE, c(3, 4, 2, 1))
+  v[1, 2, 2, 1] <- NA
+  v[1, 3, 1, 1] <- FALSE
+  x$metadata$hypermodR <- list(hv_qc = list(valid = v, band_valid = matrix(TRUE, 2, 1),
+    quality = array(0L, c(3, 4, 1)), spatial = array(TRUE, c(3, 4, 1))))
+  y <- hs_band_ratio(x, 510, 610)
+  expect_equal(sum(is.finite(y)), 10)
+  expect_equal(sum(is.finite(.pixel_matrix(x, 1))), 11)
+  expect_equal(sum(is.finite(.pixel_matrix(x, 2))), 11)
+  z <- hs_resample(x, c(510, 550, 610))
+  expect_equal(summary(z)$band_counts, rep(10, 3))
+  expect_identical(z$metadata$source_hypermodR$hv_qc$valid, v)
+  x$metadata$hypermodR$hv_qc$band_valid[2, 1] <- NA
+  expect_true(all(is.na(hs_band_ratio(x, 510, 610))))
+  expect_equal(summary(x)$band_counts, c(11, 0))
+  expect_equal(sum(is.finite(.pixel_matrix(x, 1))), 11)
+})

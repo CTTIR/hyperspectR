@@ -72,7 +72,7 @@ summary.hsi_cube <- function(object, ...) {
   n_pixels <- d[1] * d[2]
 
   .validate_cube(object)
-  pixels <- .hsi_summary_pixels(object)
+  pixels <- .pixel_matrix(object)
   band_means <- colMeans(pixels, na.rm = TRUE)
   band_means[!is.finite(band_means)] <- NA_real_
   band_sds <- apply(pixels, 2L, stats::sd, na.rm = TRUE)
@@ -178,7 +178,7 @@ dim.hsi_cube <- function(x) {
   for (field in c("physical_gain", "physical_offset")) {
     if (length(metadata[[field]]) > 1L) metadata[[field]] <- metadata[[field]][k]
   }
-  for (field in c("native_quality", "region_map", "repair_mask", "defect_mask")) {
+  for (field in c("native_quality", "stored_quality", "region_map", "repair_mask", "defect_mask")) {
     if (is.matrix(metadata[[field]]) && identical(unname(dim(metadata[[field]])), unname(d[1:2]))) metadata[[field]] <- metadata[[field]][i, j, drop = FALSE]
   }
   for (field in .spectral_quality_fields()) {
@@ -318,6 +318,9 @@ as_tibble.hsi_cube <- function(x, ..., long = TRUE, .name_repair = "unique") {
     qc$valid <- qc$valid[rows, cols, bands, , drop = FALSE]
     qc$band_valid <- qc$band_valid[bands, , drop = FALSE]
     qc$quality <- qc$quality[rows, cols, , drop = FALSE]
+    if (!is.null(qc$stored_quality)) {
+      qc$stored_quality <- qc$stored_quality[rows, cols, , drop = FALSE]
+    }
     qc$spatial <- qc$spatial[rows, cols, , drop = FALSE]
     h$hv_qc <- qc
   }
@@ -327,26 +330,34 @@ as_tibble.hsi_cube <- function(x, ..., long = TRUE, .name_repair = "unique") {
   m
 }
 
-.hsi_summary_pixels <- function(object) {
-  x <- .pixel_matrix(object)
+# Companion support belongs to the measured grid. Restrict it to the same
+# columns as the requested data before any reduction or model input.
+.hsi_companion_pixels <- function(x, object, bands) {
   h <- object$metadata[["hypermodR"]]
-  if (is.null(h)) return(x)
+  d <- unname(dim(object$data))
+  selected <- seq_len(d[3])
+  if (!is.null(bands)) selected <- selected[bands]
   map <- h$native_band_map
   if (!is.null(map$valid)) {
     idx <- match(h$sorted_to_native, map$native_index)
-    if (!is.logical(map$valid) || length(idx) != ncol(x) ||
+    if (!is.logical(map$valid) || length(idx) != d[3] ||
         anyNA(idx) || anyDuplicated(idx) || anyDuplicated(map$native_index) ||
         !isTRUE(all.equal(map$wavelength[idx], object$wavelengths,
                           check.attributes = FALSE))) {
       cli::cli_abort("Incompatible companion band validity.")
     }
-    x[, !map$valid[idx] %in% TRUE] <- NA_real_
+    x[, !map$valid[idx[selected]] %in% TRUE] <- NA_real_
   }
-  v <- h$hv_qc$valid
-  if (!is.null(v)) {
-    if (!is.logical(v) || !identical(unname(dim(v)), c(unname(dim(object$data)), 1L))) {
+  qc <- h$hv_qc
+  if (!is.null(qc)) {
+    if (!is.logical(qc$valid) || !identical(unname(dim(qc$valid)), c(d, 1L)) ||
+        !is.logical(qc$band_valid) || !identical(unname(dim(qc$band_valid)), c(d[3], 1L)) ||
+        !is.logical(qc$spatial) || !identical(unname(dim(qc$spatial)), c(d[1:2], 1L))) {
       cli::cli_abort("Incompatible companion sample validity.")
     }
+    x[!qc$spatial %in% TRUE, ] <- NA_real_
+    x[, !qc$band_valid[selected, 1] %in% TRUE] <- NA_real_
+    v <- if (is.null(bands)) qc$valid else qc$valid[, , selected, , drop = FALSE]
     x[!v %in% TRUE] <- NA_real_
   }
   x

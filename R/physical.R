@@ -5,7 +5,12 @@
 #' for Cubert counts, or supply a numeric physical_gain and physical_offset
 #' for a declared linear encoding. A plain declared reflectance cube uses
 #' fractional units. No values are clipped. Frame flags are independent of
-#' the per-pixel mask. Unverified calibration remains recorded.
+#' the per-pixel mask. Strict Cubert reads require clear stored and processed
+#' frame flags and a quality plane. Nonzero or unknown pixel codes stay outside
+#' quantitative support, including codes from before reprocessing. Strict
+#' TIVITA scaling requires evidence for both unit and scale, or a recorded
+#' dark and white calibration. Explicit profile values alone do not verify
+#' either quantity. Ambient warnings and malformed logs prevent strict use.
 #'
 #' @param cube An [hsi_cube].
 #' @param policy "strict" rejects acquisition warnings and unresolved scale.
@@ -19,10 +24,32 @@ hs_physical <- function(cube, policy = c("strict", "exploratory")) {
   if (!identical(m$processing_mode, "reflectance")) {
     cli::cli_abort("A declared reflectance quantity is required.", class = "hs_domain_error")
   }
+  qc <- m$acquisition_qc
   if (identical(policy, "strict") && (isTRUE(m$ambient) ||
+      isTRUE(m$ambient_pixels > 0) || isTRUE(qc$ambient) ||
+      isTRUE(qc$ambient_pixels > 0) ||
+      any(qc$context %in% c("ambient_warning", "malformed", "conflict")) ||
+      any(qc$log_status %in% c("malformed", "conflict")) ||
       (!is.null(m$frame_flags) && !isTRUE(m$frame_flags == 0)) ||
-      identical(m$log_status, "conflict"))) {
+      (!is.null(m$stored_flags) && !isTRUE(m$stored_flags == 0)) ||
+      any(m$log_status %in% c("malformed", "conflict")))) {
     cli::cli_abort("Acquisition warnings prevent strict conversion.", class = "hs_quality_error")
+  }
+  if (identical(policy, "strict") && identical(m$source, "TIVITA") &&
+      !isTRUE(m$calibrated)) {
+    documented <- function(x) is.character(x) && length(x) == 1L &&
+      !is.na(x) && !trimws(x) %in% c("", "caller_declared", "unknown", "unavailable")
+    evidence <- m$profile$evidence
+    if (!documented(evidence$value_unit) || !documented(evidence$scale)) {
+      cli::cli_abort("Strict TIVITA conversion requires unit and scale evidence.",
+                     class = "hs_quality_error")
+    }
+  }
+  if (identical(m$source, "Cubert")) {
+    supported <- .hs_cubert_support(cube, policy, require_quality = TRUE)
+    if (!is.null(supported)) {
+      cube$mask <- if (is.null(cube$mask)) supported else cube$mask & supported
+    }
   }
   encoding <- m$encoding %||% "fraction"
   if (!encoding %in% c("fraction", "cuvis_uint16", "linear")) {
@@ -60,6 +87,35 @@ hs_physical <- function(cube, policy = c("strict", "exploratory")) {
   cube$metadata$quality_policy <- policy
   cube$metadata$usable_positions <- if (is.null(cube$mask)) prod(dim(cube$data)[1:2]) else sum(cube$mask)
   cube
+}
+
+.hs_cubert_support <- function(cube, policy, require_quality = FALSE) {
+  m <- cube$metadata
+  q <- m$native_quality
+  d <- unname(dim(cube$data)[1:2])
+  if (!is.null(q) && (!is.numeric(q) || !identical(unname(dim(q)), d))) {
+    cli::cli_abort("Invalid Cubert quality plane.", class = "hs_quality_error")
+  }
+  if (identical(policy, "strict") && (!isTRUE(m$frame_flags == 0) ||
+      (!is.null(m$stored_flags) && !isTRUE(m$stored_flags == 0)) ||
+      is.null(q) || all(is.na(q)))) {
+    if (require_quality) {
+      cli::cli_abort("Cubert quality is unresolved.", class = "hs_quality_error")
+    }
+    return(matrix(FALSE, d[1], d[2]))
+  }
+  original <- m[["stored_quality"]]
+  if (!is.null(original) && (!is.numeric(original) ||
+      !identical(unname(dim(original)), d))) {
+    cli::cli_abort("Invalid original quality plane.", class = "hs_quality_error")
+  }
+  ok <- if (!is.null(q)) q == 0L & !is.na(q)
+  if (is.null(original)) return(ok)
+  if (identical(policy, "strict") && require_quality && all(is.na(original))) {
+    cli::cli_abort("Original Cubert quality is unresolved.", class = "hs_quality_error")
+  }
+  clear <- original == 0L & !is.na(original)
+  if (is.null(ok)) clear else ok & clear
 }
 
 #' Check Wavelength Support Without Extrapolation
