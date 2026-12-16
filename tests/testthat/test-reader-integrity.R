@@ -237,7 +237,7 @@ test_that("Cubert session bounds precede measurement access and exact indices su
   cube <- array(5000, c(1, 2, 2))
   attr(cube, "wavelengths") <- c(500, 600)
   seen <- integer()
-  local_mocked_bindings(
+  local_mocked_bindings(.hs_cubert_api = function() list(
     cuvis_init = function(...) invisible(NULL),
     cuvis_session = function(...) list(1, 2),
     cuvis_session_info = function(...) list(frames = 2L, slots = 2L),
@@ -247,9 +247,8 @@ test_that("Cubert session bounds precede measurement access and exact indices su
                  product_name = "FakeCam", integration_time = 10)
       list(status = "ok", before = md, after = md, frame_flags = 0L,
            wavelengths = attr(cube, "wavelengths"), values = cube)
-    },
-    .package = "cuvis.r"
-  )
+    }
+  ))
   expect_error(hs_read_cubert(path, index = 3, verbose = FALSE), "exceeds")
   expect_identical(seen, integer())
   result <- hs_read_cubert(path, index = 2, verbose = FALSE)

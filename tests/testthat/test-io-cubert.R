@@ -42,9 +42,8 @@ test_that("hs_read_cubert reads via mocked cuvis.r (reflectance scaling)", {
     is_installed = function(...) TRUE,
     .package = "rlang"
   )
-  testthat::local_mocked_bindings(
+  testthat::local_mocked_bindings(.hs_cubert_api = function() list(
     cuvis_init = function(...) invisible(NULL),
-    cuvis_shutdown = function(...) invisible(NULL),
     cuvis_session = function(...) list(1),
     cuvis_session_info = function(...) list(frames = 1L, slots = 1L),
     cuvis_read_slot = function(session, slot, mode, ...) {
@@ -53,9 +52,8 @@ test_that("hs_read_cubert reads via mocked cuvis.r (reflectance scaling)", {
                  product_name = "FakeCam", integration_time = 10)
       list(status = "ok", before = md, after = md, frame_flags = 0L,
            wavelengths = attr(raw_cube, "wavelengths"), values = raw_cube)
-    },
-    .package = "cuvis.r"
-  )
+    }
+  ))
 
   cube <- hs_read_cubert(fake, verbose = FALSE)
   expect_s3_class(cube, "hsi_cube")
@@ -82,9 +80,8 @@ test_that("hs_read_cubert raw mode skips reflectance scaling and is verbose", {
     is_installed = function(...) TRUE,
     .package = "rlang"
   )
-  testthat::local_mocked_bindings(
+  testthat::local_mocked_bindings(.hs_cubert_api = function() list(
     cuvis_init = function(...) invisible(NULL),
-    cuvis_shutdown = function(...) invisible(NULL),
     cuvis_session = function(...) list(1),
     cuvis_session_info = function(...) list(frames = 1L, slots = 1L),
     cuvis_read_slot = function(session, slot, mode, ...) {
@@ -93,9 +90,8 @@ test_that("hs_read_cubert raw mode skips reflectance scaling and is verbose", {
                  product_name = "FakeCam", integration_time = 10)
       list(status = "ok", before = md, after = md, frame_flags = 0L,
            wavelengths = attr(raw_cube, "wavelengths"), values = raw_cube)
-    },
-    .package = "cuvis.r"
-  )
+    }
+  ))
 
   expect_message(
     cube <- hs_read_cubert(fake, mode = "raw", verbose = TRUE),

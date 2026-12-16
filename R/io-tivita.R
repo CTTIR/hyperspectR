@@ -52,11 +52,24 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
 
   if (verbose) cli::cli_inform("Reading TIVITA cube: {.file {basename(path)}}")
 
-  if (!"tivis_read_window" %in% getNamespaceExports("tivis.r")) {
-    cli::cli_abort("Update tivis.r to a version providing tivis_read_window().")
+  if ("tivis_read_window" %in% getNamespaceExports("tivis.r")) {
+    read_window <- getExportedValue("tivis.r", "tivis_read_window")
+    w <- read_window(path, rows = rows, cols = cols, bands = bands,
+                     profile = profile, space = space)
+  } else {
+    # Old readers can only attest to native arrays in storage coordinates.
+    if (!is.null(profile) || !is.null(rows) || !is.null(cols) || space != "storage") {
+      cli::cli_abort("Update tivis.r to a version providing tivis_read_window().",
+                     class = "hs_reader_incompatible")
+    }
+    arr <- tivis.r::tivis_read_cube(path, bands = bands)
+    h <- tivis.r::tivis_read_header(path)
+    w <- list(data = arr, wavelengths = NULL, bands = bands %||% seq_len(h$bands),
+      source_rows = seq_len(dim(arr)[1]), source_cols = seq_len(dim(arr)[2]),
+      profile = list(value_unit = "unknown", scale = NA_real_, bands = h$bands,
+                     evidence = list(wavelengths = "unavailable")),
+      qc = list(ambient = NA, ambient_pixels = NA_real_, log_status = "unverified"))
   }
-  w <- tivis.r::tivis_read_window(path, rows = rows, cols = cols, bands = bands,
-                                 profile = profile, space = space)
   arr <- w$data
   wl <- w$wavelengths
   known <- length(wl) == dim(arr)[3] && all(is.finite(wl))

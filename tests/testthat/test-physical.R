@@ -50,13 +50,18 @@ test_that("unverified domains and validation-only fits cannot poison cached resu
 
 test_that("unknown TIVITA evidence is preserved until declared", {
   skip_if_not_installed("tivis.r")
-  skip_if_not("tivis_profile" %in% getNamespaceExports("tivis.r"))
   path <- file.path(withr::local_tempdir(), "without_log_SpecCube.dat")
   expect_true(file.copy(tivis.r::tivis_example_file(), path))
   raw <- hs_read_tivita(path, verbose = FALSE)
   expect_identical(raw$metadata$processing_mode, "unknown")
   expect_error(hs_support(raw, 500), "Measured wavelengths")
-  p <- tivis.r::tivis_profile(path, list(value_unit = "reflectance", scale = 1,
+  if (!"tivis_profile" %in% getNamespaceExports("tivis.r")) {
+    expect_error(hs_read_tivita(path, rows = 1, verbose = FALSE),
+                 class = "hs_reader_incompatible")
+    return(invisible(NULL))
+  }
+  make_profile <- getExportedValue("tivis.r", "tivis_profile")
+  p <- make_profile(path, list(value_unit = "reflectance", scale = 1,
     row_order = "bottom_up", wavelengths = raw$wavelengths))
   z <- hs_read_tivita(path, profile = p, space = "display", verbose = FALSE)
   expect_equal(hs_physical(z)$data, raw$data[nrow(raw$data):1, , ])

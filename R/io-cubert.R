@@ -70,23 +70,21 @@ hs_read_cubert <- function(path, index = 1L,
 
   if (verbose) cli::cli_inform("Reading Cubert session: {.file {basename(path)}}")
 
-  if (!"cuvis_read_slot" %in% getNamespaceExports("cuvis.r")) {
-    cli::cli_abort("Update cuvis.r to a version providing cuvis_read_slot().")
-  }
-  cuvis.r::cuvis_init(settings_dir)
-  session <- cuvis.r::cuvis_session(path)
+  sdk <- .hs_cubert_api()
+  sdk$cuvis_init(settings_dir)
+  session <- sdk$cuvis_session(path)
   if (is.null(slot)) {
     if (index > length(session)) cli::cli_abort("Measurement index {index} exceeds session size.")
-    info <- cuvis.r::cuvis_session_info(session)
+    info <- sdk$cuvis_session_info(session)
     if (info$slots == info$frames) {
       slot <- index
     } else {
-      map <- cuvis.r::cuvis_slot_index(session)
+      map <- sdk$cuvis_slot_index(session)
       slot <- map$slot[which(map$compressed_index == index)]
       if (length(slot) != 1L) cli::cli_abort("Cannot resolve compressed measurement index.")
     }
   } else index <- NA_integer_
-  read <- cuvis.r::cuvis_read_slot(session, slot, rows = rows, cols = cols, bands = bands, mode = mode)
+  read <- sdk$cuvis_read_slot(session, slot, rows = rows, cols = cols, bands = bands, mode = mode)
   if (read$status != "ok") {
     cli::cli_abort("Requested cube is {read$status}. Inspect the slot or specify a supported processing mode.",
                    class = "hs_slot_unavailable")
@@ -113,4 +111,16 @@ hs_read_cubert <- function(path, index = 1L,
     ans$metadata$quality_policy <- "strict"
   }
   ans
+}
+
+# Only negotiate the slot contract when Cubert access is requested. Older
+# releases must not silently use the in-place recalculation path.
+.hs_cubert_api <- function() {
+  methods <- c("cuvis_init", "cuvis_session", "cuvis_session_info",
+               "cuvis_slot_index", "cuvis_read_slot")
+  if (!all(methods %in% getNamespaceExports("cuvis.r"))) {
+    cli::cli_abort("Update cuvis.r to a version providing cuvis_read_slot().",
+                   class = "hs_reader_incompatible")
+  }
+  stats::setNames(lapply(methods, function(m) getExportedValue("cuvis.r", m)), methods)
 }
