@@ -60,6 +60,10 @@ Spectral smoothing, normalization, and transformation
   : Multiplicative Scatter Correction
 - [`hs_derivative()`](https://cttir.github.io/hyperspectR/reference/hs_derivative.md)
   : Spectral Derivative
+- [`hs_physical()`](https://cttir.github.io/hyperspectR/reference/hs_physical.md)
+  : Qualify a Cube and Convert Native Reflectance Once
+- [`hs_support()`](https://cttir.github.io/hyperspectR/reference/hs_support.md)
+  : Check Wavelength Support Without Extrapolation
 - [`hs_absorbance()`](https://cttir.github.io/hyperspectR/reference/hs_absorbance.md)
   : Convert Reflectance to Absorbance
 - [`hs_continuum_removal()`](https://cttir.github.io/hyperspectR/reference/hs_continuum_removal.md)

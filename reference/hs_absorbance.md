@@ -1,12 +1,12 @@
 # Convert Reflectance to Absorbance
 
 Computes `A(lambda) = -log10(R(lambda))`. Values of R at or below zero
-are clamped to `floor` before log transformation.
+become missing unless a positive sensitivity floor is supplied.
 
 ## Usage
 
 ``` r
-hs_absorbance(cube, floor = 1e-06)
+hs_absorbance(cube, floor = NULL)
 ```
 
 ## Arguments
@@ -19,7 +19,7 @@ hs_absorbance(cube, floor = 1e-06)
 
 - floor:
 
-  Numeric. Minimum reflectance value to prevent log(0). Default `1e-6`.
+  Optional positive replacement for nonpositive reflectance.
 
 ## Value
 

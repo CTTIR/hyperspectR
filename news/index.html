@@ -47,6 +47,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="hyperspectr-development-version">hyperspectR (development version)<a class="anchor" aria-label="anchor" href="#hyperspectr-development-version"></a></h2>
+<ul><li>Use stored Cubert cubes by default. Pass <code>mode = "reflectance"</code> for deliberate SDK processing. Pass <code>slot</code> for original session positions or <code>index</code> for the compressed enumeration. These imports require cuvis.r with <code>cuvis_read_slot()</code> or tivis.r with <code>tivis_read_window()</code>.</li>
+<li>Keep raw quality codes separate from masks and frame warnings. TIVITA axes without supporting profiles are nominal. Record the layout, quantity, scale and wavelength evidence with <code>tivis_profile()</code>.</li>
+<li>
+<code><a href="../reference/hs_physical.html">hs_physical()</a></code> checks quantity, calibration encoding and quality policy. <code><a href="../reference/hs_support.html">hs_support()</a></code> reports achievable band centres. Quantitative uses of flagged frames require deliberate <code>policy = "exploratory"</code> opt-in.</li>
+<li>
+<code><a href="../reference/hs_calibrate.html">hs_calibrate()</a></code> keeps tails by default. <code><a href="../reference/hs_absorbance.html">hs_absorbance()</a></code> marks nonpositive reflectance missing unless an explicit floor is supplied.</li>
+<li>Recompute older batch records. New records validate manifest domains and avoid reusing explicitly reprocessed SDK results.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="hyperspectr-030">hyperspectR 0.3.0<a class="anchor" aria-label="anchor" href="#hyperspectr-030"></a></h2>
 <div class="section level3">
 <h3 id="cran-preparation-0-3-0">CRAN preparation<a class="anchor" aria-label="anchor" href="#cran-preparation-0-3-0"></a></h3>

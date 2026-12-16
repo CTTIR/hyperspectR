@@ -62,9 +62,13 @@ for the Cubert CUVIS C SDK
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hs_read_cubert</span><span class="op">(</span></span>
 <span>  <span class="va">path</span>,</span>
 <span>  index <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reflectance"</span>, <span class="st">"spectral_radiance"</span>, <span class="st">"dark_subtract"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
+<span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stored"</span>, <span class="st">"reflectance"</span>, <span class="st">"spectral_radiance"</span>, <span class="st">"dark_subtract"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
 <span>  settings_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  slot <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  bands <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,7 +87,7 @@ fractional indices are rejected before SDK initialization.</p></dd>
 
 
 <dt id="arg-mode">mode<a class="anchor" aria-label="anchor" href="#arg-mode"></a></dt>
-<dd><p>Character. Processing mode: <code>"reflectance"</code> (default),
+<dd><p>Character. Use <code>"stored"</code> (default) or explicitly reprocess to <code>"reflectance"</code>,
 <code>"spectral_radiance"</code>, <code>"dark_subtract"</code>, <code>"raw"</code>.</p></dd>
 
 
@@ -96,10 +100,19 @@ the <code>CUVIS_SETTINGS</code> environment variable or a temporary directory.</
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical. Print progress messages. Default <code>TRUE</code>.</p></dd>
 
+
+<dt id="arg-slot">slot<a class="anchor" aria-label="anchor" href="#arg-slot"></a></dt>
+<dd><p>One-based physical slot. Supply either slot or the compressed index.</p></dd>
+
+
+<dt id="arg-rows-cols-bands">rows, cols, bands<a class="anchor" aria-label="anchor" href="#arg-rows-cols-bands"></a></dt>
+<dd><p>Optional one-based native selections. Bands must be unique.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An <a href="hsi_cube.html">hsi_cube</a> object. Reflectance data is in 0-1 range.</p>
+    <p>An <a href="hsi_cube.html">hsi_cube</a> with provenance, original mode codes and quality fields.
+Stored reads never trigger processing. Use <code><a href="hs_physical.html">hs_physical()</a></code> for strict checks.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -107,7 +120,7 @@ the <code>CUVIS_SETTINGS</code> environment variable or a temporary directory.</
 in the session file, so separate reference files are typically not needed.</p>
 <p>Cubert reflectance values are stored as uint16 scaled by 10000
 (i.e. 10000 = 100% reflectance). This function automatically converts
-to fractional reflectance (0-1) when <code>mode = "reflectance"</code>.</p>
+to fractional reflectance without clipping when the effective mode is reflectance.</p>
     </div>
 
     <div class="section level2">

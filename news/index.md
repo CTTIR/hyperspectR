@@ -1,5 +1,28 @@
 # Changelog
 
+## hyperspectR (development version)
+
+- Use stored Cubert cubes by default. Pass `mode = "reflectance"` for
+  deliberate SDK processing. Pass `slot` for original session positions
+  or `index` for the compressed enumeration. These imports require
+  cuvis.r with `cuvis_read_slot()` or tivis.r with
+  `tivis_read_window()`.
+- Keep raw quality codes separate from masks and frame warnings. TIVITA
+  axes without supporting profiles are nominal. Record the layout,
+  quantity, scale and wavelength evidence with `tivis_profile()`.
+- [`hs_physical()`](https://cttir.github.io/hyperspectR/reference/hs_physical.md)
+  checks quantity, calibration encoding and quality policy.
+  [`hs_support()`](https://cttir.github.io/hyperspectR/reference/hs_support.md)
+  reports achievable band centres. Quantitative uses of flagged frames
+  require deliberate `policy = "exploratory"` opt-in.
+- [`hs_calibrate()`](https://cttir.github.io/hyperspectR/reference/hs_calibrate.md)
+  keeps tails by default.
+  [`hs_absorbance()`](https://cttir.github.io/hyperspectR/reference/hs_absorbance.md)
+  marks nonpositive reflectance missing unless an explicit floor is
+  supplied.
+- Recompute older batch records. New records validate manifest domains
+  and avoid reusing explicitly reprocessed SDK results.
+
 ## hyperspectR 0.3.0
 
 ### CRAN preparation

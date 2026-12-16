@@ -9,9 +9,13 @@ the Cubert CUVIS C SDK (see <https://github.com/CTTIR/cuvis.r>).
 hs_read_cubert(
   path,
   index = 1L,
-  mode = c("reflectance", "spectral_radiance", "dark_subtract", "raw"),
+  mode = c("stored", "reflectance", "spectral_radiance", "dark_subtract", "raw"),
   settings_dir = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  slot = NULL,
+  rows = NULL,
+  cols = NULL,
+  bands = NULL
 )
 ```
 
@@ -29,8 +33,8 @@ hs_read_cubert(
 
 - mode:
 
-  Character. Processing mode: `"reflectance"` (default),
-  `"spectral_radiance"`, `"dark_subtract"`, `"raw"`.
+  Character. Use `"stored"` (default) or explicitly reprocess to
+  `"reflectance"`, `"spectral_radiance"`, `"dark_subtract"`, `"raw"`.
 
 - settings_dir:
 
@@ -42,10 +46,21 @@ hs_read_cubert(
 
   Logical. Print progress messages. Default `TRUE`.
 
+- slot:
+
+  One-based physical slot. Supply either slot or the compressed index.
+
+- rows, cols, bands:
+
+  Optional one-based native selections. Bands must be unique.
+
 ## Value
 
 An [hsi_cube](https://cttir.github.io/hyperspectR/reference/hsi_cube.md)
-object. Reflectance data is in 0-1 range.
+with provenance, original mode codes and quality fields. Stored reads
+never trigger processing. Use
+[`hs_physical()`](https://cttir.github.io/hyperspectR/reference/hs_physical.md)
+for strict checks.
 
 ## Details
 
@@ -55,7 +70,8 @@ not needed.
 
 Cubert reflectance values are stored as uint16 scaled by 10000 (i.e.
 10000 = 100% reflectance). This function automatically converts to
-fractional reflectance (0-1) when `mode = "reflectance"`.
+fractional reflectance without clipping when the effective mode is
+reflectance.
 
 ## Examples
 

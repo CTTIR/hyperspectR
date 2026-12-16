@@ -8,7 +8,7 @@ remain missing and are recorded as invalid; clamping never repairs them.
 ## Usage
 
 ``` r
-hs_calibrate(cube, dark, white, clamp = TRUE, saturation = NULL)
+hs_calibrate(cube, dark, white, clamp = FALSE, saturation = NULL)
 ```
 
 ## Arguments
@@ -35,7 +35,7 @@ hs_calibrate(cube, dark, white, clamp = TRUE, saturation = NULL)
 
 - clamp:
 
-  Logical. Clamp output to `[0, 1]`. Default `TRUE`.
+  Logical. Default FALSE. Clamp output to `[0, 1]`.
 
 - saturation:
 

@@ -72,7 +72,7 @@ white <- hsi_cube(white_data, cube$wavelengths)
 # Demonstrate the calibration arithmetic (these references are synthetic)
 calibrated <- hs_calibrate(cube, dark, white)
 range(calibrated$data)
-#> [1] 0.000000 0.764044
+#> [1] -0.0001928245  0.7640440072
 ```
 
 ## Step 3: Preprocessing

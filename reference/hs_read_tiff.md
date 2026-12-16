@@ -6,7 +6,15 @@ Reads a multi-band TIFF file as a hyperspectral cube. Requires the
 ## Usage
 
 ``` r
-hs_read_tiff(path, wavelengths, fwhm = NULL, verbose = TRUE)
+hs_read_tiff(
+  path,
+  wavelengths,
+  fwhm = NULL,
+  verbose = TRUE,
+  quantity = "unknown",
+  gain = NULL,
+  offset = 0
+)
 ```
 
 ## Arguments
@@ -27,6 +35,15 @@ hs_read_tiff(path, wavelengths, fwhm = NULL, verbose = TRUE)
 - verbose:
 
   Logical. Print progress messages. Default `TRUE`.
+
+- quantity:
+
+  Explicit TIFF quantity, independent of the wavelength declaration.
+
+- gain, offset:
+
+  Linear conversion parameters applied by
+  [`hs_physical()`](https://cttir.github.io/hyperspectR/reference/hs_physical.md).
 
 ## Value
 

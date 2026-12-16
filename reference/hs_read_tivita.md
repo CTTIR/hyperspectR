@@ -7,7 +7,15 @@ tivis.r package and returns it as an
 ## Usage
 
 ``` r
-hs_read_tivita(path, bands = NULL, verbose = TRUE)
+hs_read_tivita(
+  path,
+  bands = NULL,
+  verbose = TRUE,
+  profile = NULL,
+  space = c("storage", "display"),
+  rows = NULL,
+  cols = NULL
+)
 ```
 
 ## Arguments
@@ -25,11 +33,23 @@ hs_read_tivita(path, bands = NULL, verbose = TRUE)
 
   Logical. Print progress messages. Default `TRUE`.
 
+- profile:
+
+  Optional declared profile from tivis.r.
+
+- space:
+
+  Native storage coordinates or explicitly registered display layout.
+
+- rows, cols:
+
+  Optional one-based spatial indices.
+
 ## Value
 
 An [hsi_cube](https://cttir.github.io/hyperspectR/reference/hsi_cube.md)
-object. Values are calibrated reflectance, normally within `[0, 1]` but
-not clamped, since specular regions legitimately exceed it.
+preserving native floats. A nominal axis without independent evidence is
+labelled unknown for quantitative operations.
 
 ## Details
 
@@ -57,5 +77,5 @@ if (requireNamespace("tivis.r", quietly = TRUE)) {
   cube <- hs_read_tivita(tivis.r::tivis_example_file(), verbose = FALSE)
   dim(cube)
 }
-#> [1] 12 16  8
+#> Error in hs_read_tivita(tivis.r::tivis_example_file(), verbose = FALSE): Update tivis.r to a version providing tivis_read_window().
 ```

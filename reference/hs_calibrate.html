@@ -62,7 +62,7 @@ remain missing and are recorded as invalid; clamping never repairs them.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hs_calibrate</span><span class="op">(</span><span class="va">cube</span>, <span class="va">dark</span>, <span class="va">white</span>, clamp <span class="op">=</span> <span class="cn">TRUE</span>, saturation <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hs_calibrate</span><span class="op">(</span><span class="va">cube</span>, <span class="va">dark</span>, <span class="va">white</span>, clamp <span class="op">=</span> <span class="cn">FALSE</span>, saturation <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -84,7 +84,7 @@ reference (Spectralon panel measurement).</p></dd>
 
 
 <dt id="arg-clamp">clamp<a class="anchor" aria-label="anchor" href="#arg-clamp"></a></dt>
-<dd><p>Logical. Clamp output to <code>[0, 1]</code>. Default <code>TRUE</code>.</p></dd>
+<dd><p>Logical. Default FALSE. Clamp output to <code>[0, 1]</code>.</p></dd>
 
 
 <dt id="arg-saturation">saturation<a class="anchor" aria-label="anchor" href="#arg-saturation"></a></dt>
