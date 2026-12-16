@@ -1,6 +1,8 @@
 ---
 title: "Research Oxygenation Model Workflow"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Research Oxygenation Model Workflow}
   %\VignetteEngine{knitr::rmarkdown}
@@ -47,6 +49,8 @@ knitr::opts_chunk$set(
   fig.height = 5
 )
 ```
+
+**CTTIR · Hyperspectral imaging** · [hyperspectR](https://github.com/CTTIR/hyperspectR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 ```{r setup}
 library(hyperspectR)

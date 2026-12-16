@@ -5,16 +5,8 @@ mod_viewer_ui <- function(id) {
 
   bslib::layout_sidebar(
     sidebar = bslib::sidebar(
-      title = "Viewer Controls",
-      width = 300,
-      shiny::fileInput(ns("file_upload"), "Load Cube",
-                       accept = c(".hdr", ".dat", ".img", ".raw", ".bsq", ".bil", ".bip", ".tif", ".tiff", ".cu3s"), multiple = TRUE,
-                       placeholder = "ENVI pair / TIFF / .cu3s / TIVITA"),
-      shiny::textInput(ns("wavelengths"), "TIFF wavelengths (nm, comma separated)"),
-      shiny::selectInput(ns("domain"), "Input values", choices = c("Use file metadata" = "auto", "Reflectance" = "reflectance", "Absorbance" = "absorbance", "Raw counts" = "raw")),
-      shiny::actionButton(ns("load_example"), "Load Example Cube",
-                          class = "btn-outline-secondary btn-sm mb-3"),
-      shiny::hr(),
+      title = "Display",
+      width = 320, open = "desktop",
       shiny::selectInput(ns("display_mode"), "Display Mode",
                          choices = c("Single Band" = "band", "RGB Composite" = "rgb")),
       shiny::conditionalPanel(
@@ -31,6 +23,16 @@ mod_viewer_ui <- function(id) {
       shiny::selectInput(ns("palette"), "Palette",
                          choices = c("viridis", "magma", "inferno", "plasma")),
       shiny::helpText("PNG export uses this viewer selection. RGB requires measured wavelengths."),
+      shiny::hr(),
+      shiny::tags$h2(class = "hs-heading", "Source"),
+      shiny::fileInput(ns("file_upload"), "Load cube",
+                       accept = c(".hdr", ".dat", ".img", ".raw", ".bsq", ".bil", ".bip", ".tif", ".tiff", ".cu3s"), multiple = TRUE,
+                       placeholder = "Choose source files"),
+      shiny::helpText("ENVI pair, TIFF, Cubert .cu3s or TIVITA."),
+      shiny::textInput(ns("wavelengths"), "TIFF wavelengths (nm, comma separated)"),
+      shiny::selectInput(ns("domain"), "Input values", choices = c("Use file metadata" = "auto", "Reflectance" = "reflectance", "Absorbance" = "absorbance", "Raw counts" = "raw")),
+      shiny::actionButton(ns("load_example"), "Load example cube",
+                          class = "btn-outline-secondary btn-sm"),
       shiny::hr(),
       shiny::verbatimTextOutput(ns("cube_info"))
     ),

@@ -10,3 +10,14 @@ html[data-bs-theme] pre .r-plt.img img {
 html[data-bs-theme] pre .r-plt.img img {
   opacity: 1;
 }
+
+@media (max-width: 767.98px) {
+  .row > aside.col-md-3 { margin-inline: 0; }
+}
+
+/* The website already supplies a heading logo. Keep the embedded artwork
+   for GitHub and standalone articles. */
+.template-article .cttir-vignette-logo,
+.template-home .cttir-readme-logo {
+  display: none;
+}
