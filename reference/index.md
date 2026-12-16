@@ -47,6 +47,10 @@ Radiometric calibration and correction
   : Apply White Reference Normalization
 - [`hs_fix_bad_pixels()`](https://cttir.github.io/hyperspectR/reference/hs_fix_bad_pixels.md)
   : Detect and Correct Bad Pixels
+- [`hs_forward_response()`](https://cttir.github.io/hyperspectR/reference/hs_forward_response.md)
+  [`hs_paired_protocol()`](https://cttir.github.io/hyperspectR/reference/hs_forward_response.md)
+  [`hs_paired_assess()`](https://cttir.github.io/hyperspectR/reference/hs_forward_response.md)
+  : Project Independent Standards and Assess Paired Stable Targets
 
 ## Preprocessing
 
