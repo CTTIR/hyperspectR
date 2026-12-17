@@ -123,7 +123,7 @@ hs_physical <- function(cube, policy = c("strict", "exploratory")) {
 #' @param target_nm Positive target wavelengths, in nm.
 #' @param tolerance_nm Maximum distance to a unique nearest centre, in nm.
 #' @return A data frame with one row per target. Unsupported targets, including
-#'   ties and values outside the measured interval, have missing indices.
+#'   ties, ENVI bad bands and values outside the measured interval, have missing indices.
 #' @export
 hs_support <- function(cube, target_nm, tolerance_nm = 0) {
   .validate_cube(cube)
@@ -137,7 +137,9 @@ hs_support <- function(cube, target_nm, tolerance_nm = 0) {
     d <- abs(w - x)
     nearest <- which(d == min(d))
     if (x < min(w) || x > max(w) || length(nearest) != 1L ||
-        d[nearest] > tolerance_nm) NA_integer_ else nearest
+        d[nearest] > tolerance_nm || w[nearest] %in% cube$metadata[["excluded_wavelengths"]]) {
+      NA_integer_
+    } else nearest
   }, integer(1))
   data.frame(target_nm = target_nm, index = idx, achieved_nm = w[idx],
              supported = !is.na(idx), row.names = NULL)

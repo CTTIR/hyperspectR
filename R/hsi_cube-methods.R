@@ -170,6 +170,7 @@ dim.hsi_cube <- function(x) {
       flags[i, j, k, drop = FALSE]
     }
   }
+  if (!is.null(metadata$tiff_pages)) metadata$tiff_pages <- metadata$tiff_pages[k]
   if (!is.null(metadata$native_flags)) metadata$native_flags <- metadata$native_flags[i, j, k, drop = FALSE]
   if (!is.null(metadata$source_native_flags)) {
     metadata$source_native_flags$flags <- metadata$source_native_flags$flags[i, j, , drop = FALSE]

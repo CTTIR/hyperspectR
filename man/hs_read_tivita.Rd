@@ -33,7 +33,7 @@ An \link{hsi_cube} preserving native floats. A nominal axis without
 independent evidence is labelled unknown for quantitative operations.
 }
 \description{
-Reads a Diaspective Vision TIVITA \verb{*_SpecCube.dat} recording through the
+Reads a Diaspective Vision TIVITA \verb{*_SpecCube.dat} or \code{SpecCube.dat} recording through the
 \pkg{tivis.r} package and returns it as an \link{hsi_cube}.
 }
 \details{

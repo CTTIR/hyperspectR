@@ -81,7 +81,7 @@ hsi_cube <- function(data, wavelengths, fwhm = NULL, metadata = list(),
     wavelengths <- wavelengths[ord]
     data <- data[, , ord, drop = FALSE]
     if (!is.null(fwhm)) fwhm <- fwhm[ord]
-    for (field in c("physical_gain", "physical_offset")) {
+    for (field in c("physical_gain", "physical_offset", "tiff_pages")) {
       if (length(metadata[[field]]) > 1L) metadata[[field]] <- metadata[[field]][ord]
     }
     if (!is.null(metadata$selection$bands)) metadata$selection$bands <- metadata$selection$bands[ord]

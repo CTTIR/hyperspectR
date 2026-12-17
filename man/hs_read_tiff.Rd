@@ -11,14 +11,15 @@ hs_read_tiff(
   verbose = TRUE,
   quantity = "unknown",
   gain = NULL,
-  offset = 0
+  offset = 0,
+  pages = NULL
 )
 }
 \arguments{
 \item{path}{Path to multi-channel TIFF file.}
 
-\item{wavelengths}{Numeric vector of wavelengths (required for TIFF files
-as they lack spectral metadata).}
+\item{wavelengths}{Verified wavelengths in nm, in the selected page or
+channel order. Private wavelength tags are not interpreted.}
 
 \item{fwhm}{Numeric vector of FWHM values. Default \code{NULL}.}
 
@@ -27,13 +28,19 @@ as they lack spectral metadata).}
 \item{quantity}{Explicit TIFF quantity, independent of the wavelength declaration.}
 
 \item{gain, offset}{Linear conversion parameters applied by \code{hs_physical()}.}
+
+\item{pages}{Optional distinct one-based TIFF directory numbers in band
+order. Each selected page must contain one channel on the same grid.
+For a verified RGB preview followed by 51 spectral pages, specify
+\code{pages = 2:52}. A single multi-channel image needs no page selector.}
 }
 \value{
 An \link{hsi_cube} object.
 }
 \description{
 Reads a multi-band TIFF file as a hyperspectral cube. Requires the \code{terra}
-package for TIFF reading.
+package for TIFF reading. Rows follow stored scanline order even when
+the file has no geotransform.
 }
 \examples{
 \donttest{

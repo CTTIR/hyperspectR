@@ -128,10 +128,12 @@ hs_batch <- function(manifest, recipe = hs_recipe(), out_dir,
         if (file.exists(header)) {
           paths <- c(path, header)
         } else if (tolower(tools::file_ext(path)) == "dat" && .is_tivita_file(path)) {
-          log_file <- sub("_SpecCube[.]dat$", "_meta.log", path)
-          if (file.exists(log_file)) paths <- unique(c(paths, log_file))
-          rlang::check_installed("tivis.r")
-          references <- tivis.r::tivis_reference_images(path)
+          log_file <- .hs_tivita_log(path)
+          if (!is.null(log_file)) {
+            if (file.exists(log_file)) paths <- unique(c(paths, log_file))
+            rlang::check_installed("tivis.r")
+            references <- tivis.r::tivis_reference_images(path)
+          }
         }
       }
       if (any(!file.exists(paths))) stop("Input file is missing.")

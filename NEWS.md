@@ -1,5 +1,14 @@
 # hyperspectR (development version)
 
+* TIFF import preserves stored scanline order on ungeoreferenced images.
+  Use `pages` to separate spectral planes from multi-channel previews.
+  Reimport affected cubes and check alignment with masks before reuse.
+* ENVI readers retain wavelengths and replace bands excluded by `bbl`
+  with missing values. Malformed or repeated lists stop import.
+  The built-in reader now seeks directly to the requested image window.
+* Bare `SpecCube.dat` recordings no longer trigger binary log parsing
+  or collect unpaired previews in pipeline provenance.
+
 * The Cubert and oxygenation guides check band availability after smoothing
   and omit the near-infrared ratio when the 910 nm endpoint is lost.
 

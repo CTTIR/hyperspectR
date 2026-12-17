@@ -1,6 +1,6 @@
 #' Read a TIVITA Suite Recording
 #'
-#' Reads a Diaspective Vision TIVITA `*_SpecCube.dat` recording through the
+#' Reads a Diaspective Vision TIVITA `*_SpecCube.dat` or `SpecCube.dat` recording through the
 #' \pkg{tivis.r} package and returns it as an [hsi_cube].
 #'
 #' Unlike the Cubert reader, this needs no vendor SDK: the TIVITA container is
@@ -76,9 +76,9 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
   known <- supplied && !any(w$profile$evidence$wavelengths %in% c("nominal", "unavailable"))
   if (!supplied) wl <- tivis.r::tivis_get_wavelengths(w$profile$bands)[w$bands]
   attr(arr, "wavelengths") <- NULL
-  log_file <- sub("_SpecCube[.]dat$", "_meta.log", path)
-  raw_meta <- tivis.r::tivis_get_metadata(log_file)
-  refs <- tivis.r::tivis_reference_images(path)
+  log_file <- .hs_tivita_log(path)
+  raw_meta <- if (is.null(log_file)) list() else tivis.r::tivis_get_metadata(log_file)
+  refs <- if (is.null(log_file)) character() else tivis.r::tivis_reference_images(path)
 
   metadata <- list(
     source = "TIVITA",
@@ -106,6 +106,11 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
   hsi_cube(data = arr, wavelengths = wl, metadata = metadata)
 }
 
+
+# Unprefixed recordings have no pairing key for logs or previews.
+.hs_tivita_log <- function(path) {
+  if (grepl("_SpecCube[.]dat$", path)) sub("_SpecCube[.]dat$", "_meta.log", path)
+}
 
 # Does this file look like a TIVITA container? The header is three big-endian
 # uint32 dimensions, and the file size must equal 12 + w*h*b*4 exactly. That
