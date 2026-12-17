@@ -2,6 +2,17 @@
 
 ## hyperspectR (development version)
 
+- Match predeclared response curves after panel calibration with
+  [`hs_response_plan()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md)
+  and
+  [`hs_response_apply()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md).
+  Check weighted support, response mismatch and uncertainty before
+  comparing instruments.
+
+- Raw reference calibration rejects provisional wavelengths and
+  propagates excluded bands. Explicit TIVITA Absorbance exports retain a
+  distinct domain to prevent assuming an undocumented logarithm base.
+
 - TIFF import preserves stored scanline order on ungeoreferenced images.
   Use `pages` to separate spectral planes from multi-channel previews.
   Reimport affected cubes and check alignment with masks before reuse.

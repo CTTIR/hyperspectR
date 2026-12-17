@@ -29,15 +29,17 @@ hs_reference_validate(result, expected_digest = NULL)
   objects with identical grids, selections, wavelengths and FWHM. Supply
   an explicit binary spatial mask and logical three-dimensional
   `metadata$sample_valid` for each. Unknown samples remain unknown
-  unless an exclusion is known. Metadata requires
-  `processing_mode = "raw"`, `encoding = "linear"`, measured clear
-  `frame_flags` and a list named `reference`. Its fields are `role`
-  ("signal", "dark" or "white"), a distinct lowercase `source_sha256`
-  for each exposure, `sensor_id`, `grid_id`, `response_id`, `setup_id`,
-  positive `integration_time_ms` and `gain`, measured `temperature_c`,
-  `linear = TRUE` and `verified = TRUE`. The setup identity must cover
-  illumination, geometry and detector configuration. Verify the source
-  digests, calibration records and matched conditions before calling.
+  unless an exclusion is known. Excluded wavelengths are unsupported.
+  Provisional wavelength evidence prevents calibration. Metadata
+  requires `processing_mode = "raw"`, `encoding = "linear"`, measured
+  clear `frame_flags` and a list named `reference`. Its fields are
+  `role` ("signal", "dark" or "white"), a distinct lowercase
+  `source_sha256` for each exposure, `sensor_id`, `grid_id`,
+  `response_id`, `setup_id`, positive `integration_time_ms` and `gain`,
+  measured `temperature_c`, `linear = TRUE` and `verified = TRUE`. The
+  setup identity must cover illumination, geometry and detector
+  configuration. Verify the source digests, calibration records and
+  matched conditions before calling.
 
 - panel:
 
@@ -86,12 +88,12 @@ laboratory protocol or establish clinical accuracy.
 A missing TIVITA frame flag stays missing. For `source = "TIVITA"`
 require `acquisition_qc` with matched log status, `log_sha256`,
 `context = "ambient_clear"`, `ambient = FALSE` and `ambient_pixels = 0`.
-Each capture must carry `external_qa`, a list of class `hs_external_qa`
-with `verified = TRUE`, `raw_linear = TRUE`, matching `source_sha256`,
-`certificate_sha256` and `qa_sha256`. These are declarations requiring
-independent verification. Never substitute a zero flag. For Cubert,
-require a native quality plane and raw SDK mode. Stored reflectance does
-not meet the input contract.
+If a mode is supplied it must be `raw_linear`. Each capture must carry
+`external_qa`, a list of class `hs_external_qa` with `verified = TRUE`,
+`raw_linear = TRUE`, matching `source_sha256`, `certificate_sha256` and
+`qa_sha256`. These are declarations requiring independent verification.
+Never substitute a zero flag. For Cubert, require a native quality plane
+and raw SDK mode. Stored reflectance does not meet the input contract.
 
 Signal below dark is excluded and flagged. Equality is retained as zero
 when the other criteria pass. Report exclusions with any summaries as

@@ -96,7 +96,9 @@ when an input covariance model is required.</p>
 <dd><p>Three <a href="hsi_cube.html">hsi_cube</a> objects with identical grids,
 selections, wavelengths and FWHM. Supply an explicit binary spatial mask
 and logical three-dimensional <code>metadata$sample_valid</code> for each. Unknown
-samples remain unknown unless an exclusion is known. Metadata requires
+samples remain unknown unless an exclusion is known. Excluded wavelengths
+are unsupported. Provisional wavelength evidence prevents calibration.
+Metadata requires
 <code>processing_mode = "raw"</code>, <code>encoding = "linear"</code>, measured clear
 <code>frame_flags</code> and a list named <code>reference</code>. Its fields are <code>role</code>
 ("signal", "dark" or "white"), a distinct lowercase <code>source_sha256</code>
@@ -152,6 +154,7 @@ authenticate the laboratory protocol or establish clinical accuracy.</p>
     <p>A missing TIVITA frame flag stays missing. For <code>source = "TIVITA"</code>
 require <code>acquisition_qc</code> with matched log status, <code>log_sha256</code>,
 <code>context = "ambient_clear"</code>, <code>ambient = FALSE</code> and <code>ambient_pixels = 0</code>.
+If a mode is supplied it must be <code>raw_linear</code>.
 Each capture must carry <code>external_qa</code>, a list of class <code>hs_external_qa</code>
 with <code>verified = TRUE</code>, <code>raw_linear = TRUE</code>, matching <code>source_sha256</code>,
 <code>certificate_sha256</code> and <code>qa_sha256</code>. These are declarations requiring

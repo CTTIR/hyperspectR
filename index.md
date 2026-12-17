@@ -111,6 +111,20 @@ response width, model residuals and repeated observations.
   supplied examples do not establish tissue oxygen saturation or
   diagnostic performance
 
+## Comparing calibrated instruments
+
+[Match calibrated bands across
+instruments](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd#match-calibrated-bands-across-instruments)
+with a shared response definition.
+[`hs_response_plan()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md)
+verifies measured response files, coverage and a prespecified shape
+tolerance. Apply the plan to a checked
+[`hs_reference_calibrate()`](https://cttir.github.io/hyperspectR/reference/hs_reference_calibrate.md)
+result using
+[`hs_response_apply()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md).
+Retain missing support, original quality records and uncertainty bounds
+when comparing devices. Independent agreement testing is still required.
+
 ## Corrected research semantics
 
 The development version changes numerical behaviour from 0.1.0.

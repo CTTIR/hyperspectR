@@ -188,6 +188,11 @@
 </ul>
 </div>
 <div class="section level2">
+<h2 id="comparing-calibrated-instruments">Comparing calibrated instruments<a class="anchor" aria-label="anchor" href="#comparing-calibrated-instruments"></a>
+</h2>
+<p><a href="https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd#match-calibrated-bands-across-instruments" class="external-link">Match calibrated bands across instruments</a> with a shared response definition. <code><a href="reference/hs_response_plan.html">hs_response_plan()</a></code> verifies measured response files, coverage and a prespecified shape tolerance. Apply the plan to a checked <code><a href="reference/hs_reference_calibrate.html">hs_reference_calibrate()</a></code> result using <code><a href="reference/hs_response_plan.html">hs_response_apply()</a></code>. Retain missing support, original quality records and uncertainty bounds when comparing devices. Independent agreement testing is still required.</p>
+</div>
+<div class="section level2">
 <h2 id="corrected-research-semantics">Corrected research semantics<a class="anchor" aria-label="anchor" href="#corrected-research-semantics"></a>
 </h2>
 <p>The development version changes numerical behaviour from 0.1.0. <code><a href="reference/hs_sto2.html">hs_sto2()</a></code> now fits tabulated haemoglobin reference spectra; <code>method = "ratio"</code> raises a migration error. <code><a href="reference/hs_band_ratio.html">hs_band_ratio()</a></code> and the legacy NPI/THI/TWI functions return dimensionless, unscaled ratios. They are not vendor clinical indices or calibrated physiological measurements. The simulator is a software demonstration, not validation data.</p>

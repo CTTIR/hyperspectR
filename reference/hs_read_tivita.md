@@ -63,6 +63,10 @@ perfusion, THI, TWI). Those are vendor outputs for comparison, not
 independent physiological ground truth or equivalents of this package's
 research indices.
 
+A logged Absorbance export is marked `vendor_absorbance`. Neither its
+logarithm base nor its processing history is inferred. RawLinear is
+labelled `raw` and still requires independent calibration evidence.
+
 ## See also
 
 [`hs_read_cube()`](https://cttir.github.io/hyperspectR/reference/hs_read_cube.md)
