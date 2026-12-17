@@ -62,9 +62,12 @@
   m <- x$metadata
   a <- m[["reference"]]
   d <- dim(x$data)
+  axis <- m[["wavelength_evidence"]]
+  known <- m[["wavelengths_known"]]
   .ref_require(identical(d, dim(template$data)) &&
     identical(x$wavelengths, template$wavelengths) &&
-    identical(x$fwhm, template$fwhm) && !identical(m[["wavelengths_known"]], FALSE) &&
+    identical(x$fwhm, template$fwhm) && (is.null(known) || isTRUE(known)) &&
+    (is.null(axis) || (.ref_text(axis) && !tolower(trimws(axis)) %in% c("nominal", "synthetic"))) &&
     identical(m[["selection"]], template$metadata[["selection"]]) &&
     identical(m[["source"]], template$metadata[["source"]]) &&
     identical(m[["space"]], template$metadata[["space"]]) &&
@@ -104,8 +107,8 @@
       .ref_fields(qc, c("ambient", "ambient_pixels", "context", "log_status", "log_sha256")) &&
       identical(qc$context, "ambient_clear") && identical(qc$log_status, "matched") &&
       isFALSE(qc$ambient) && isTRUE(qc$ambient_pixels == 0) && .ref_sha(qc$log_sha256) &&
-      !any(qc[["mode"]] %in% c("reflectance", "radiance")) &&
-      !any(m[["profile"]][["value_unit"]] %in% c("reflectance", "radiance")) &&
+      (is.null(qc[["mode"]]) || identical(qc[["mode"]], "raw_linear")) &&
+      !any(m[["profile"]][["value_unit"]] %in% c("reflectance", "radiance", "absorbance")) &&
       inherits(qa, "hs_external_qa") &&
       .ref_fields(qa, c("verified", "raw_linear", "source_sha256",
                         "certificate_sha256", "qa_sha256")) &&
@@ -117,6 +120,8 @@
     .ref_require(.ref_number(f) && f == 0, "Require a measured clear frame flag.")
   }
   support <- m[["sample_valid"]] & as.vector(x$mask)
+  excluded <- x$wavelengths %in% m[["excluded_wavelengths"]]
+  if (any(excluded)) support[, , excluded] <- FALSE
   for (field in c("native_quality", "stored_quality")) {
     q <- m[[field]]
     if (!is.null(q)) {
@@ -159,7 +164,9 @@
 #' @param signal,dark,white Three [hsi_cube] objects with identical grids,
 #'   selections, wavelengths and FWHM. Supply an explicit binary spatial mask
 #'   and logical three-dimensional `metadata$sample_valid` for each. Unknown
-#'   samples remain unknown unless an exclusion is known. Metadata requires
+#'   samples remain unknown unless an exclusion is known. Excluded wavelengths
+#'   are unsupported. Provisional wavelength evidence prevents calibration.
+#'   Metadata requires
 #'   `processing_mode = "raw"`, `encoding = "linear"`, measured clear
 #'   `frame_flags` and a list named `reference`. Its fields are `role`
 #'   ("signal", "dark" or "white"), a distinct lowercase `source_sha256`
@@ -186,6 +193,7 @@
 #' @details A missing TIVITA frame flag stays missing. For `source = "TIVITA"`
 #'   require `acquisition_qc` with matched log status, `log_sha256`,
 #'   `context = "ambient_clear"`, `ambient = FALSE` and `ambient_pixels = 0`.
+#'   If a mode is supplied it must be `raw_linear`.
 #'   Each capture must carry `external_qa`, a list of class `hs_external_qa`
 #'   with `verified = TRUE`, `raw_linear = TRUE`, matching `source_sha256`,
 #'   `certificate_sha256` and `qa_sha256`. These are declarations requiring

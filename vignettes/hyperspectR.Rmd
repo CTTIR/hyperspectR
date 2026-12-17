@@ -176,6 +176,88 @@ Keep band-index plots until a supported axis is available. For Cubert
 files, review stored and processed quality separately in the
 [Cubert workflow](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/cubert-workflow.Rmd).
 
+## Match calibrated bands across instruments
+
+A narrow measurement at 600 nm and a weighted average around 600 nm can
+differ even if the band labels match. Start from complete effective
+spectral response curves, including illumination weighting where relevant.
+This synthetic example uses a two-band instrument A and a single broad
+channel on instrument B. Both plans target the same curve. All identifiers,
+hashes and thresholds below are illustrative.
+
+```{r response-comparison, fig.height=3.4, fig.alt="Two triangular instrument responses overlap at 600 nm. Their equal mixture forms a broad flat central target."}
+nm <- seq(500, 700, 50)
+basis <- cbind(c(0, 1, .5, 0, 0), c(0, 0, .5, 1, 0))
+mix <- matrix(c(.5, .5), 2)
+goal <- basis %*% mix
+plan_a <- hs_response_plan(nm, c(550, 650), basis, 600, goal, mix,
+  "A", "lens-a", "bench", "common", strrep("a", 64),
+  strrep("c", 64), max_tv = .01, response_std = .001)
+plan_b <- hs_response_plan(nm, 600, goal, 600, goal, matrix(1),
+  "B", "lens-b", "bench", "common", strrep("b", 64),
+  strrep("c", 64), max_tv = .01, response_std = .002)
+stopifnot(identical(plan_a$target_digest, plan_b$target_digest),
+          plan_a$tv < 1e-12, plan_b$tv < 1e-12)
+curves <- data.frame(wavelength = rep(nm, 3),
+  response = c(plan_a$native, plan_a$target),
+  band = rep(c("A 550", "A 650", "Common target"), each = length(nm)))
+ggplot2::ggplot(curves, ggplot2::aes(wavelength, response, colour = band)) +
+  ggplot2::geom_line(linewidth = .95) +
+  ggplot2::scale_colour_manual(values = c("#00796B", "#5368A6", "#9E5212")) +
+  ggplot2::labs(x = "Wavelength (nm)", y = "Normalized response (1/nm)",
+                colour = NULL) +
+  theme_hsi()
+```
+
+Total variation measures the remaining difference in curve shape. If
+independent evidence bounds the spectral range by 0.8, a TV of 0.01
+bounds that component of absolute bias by 0.008. Keep this bias bound
+separate from random uncertainty. Choose weights and limits before
+observing validation outcomes.
+
+The second pixel below has unknown support in the second native band.
+It cannot contribute to the weighted estimate. No remaining weight is
+increased to compensate for a missing measurement.
+
+```{r apply-response}
+d <- c(1L, 2L, 2L)
+capture <- function(counts, role, key) {
+  id <- list(role = role, source_sha256 = strrep(key, 64), sensor_id = "A",
+    grid_id = "grid", response_id = "lens-a", setup_id = "bench",
+    integration_time_ms = 25, gain = 1, temperature_c = 20,
+    linear = TRUE, verified = TRUE)
+  support <- array(TRUE, d)
+  if (role == "signal") support[1, 2, 2] <- NA
+  hsi_cube(array(counts, d), c(550, 650), mask = matrix(TRUE, 1, 2),
+    metadata = list(processing_mode = "raw", encoding = "linear",
+      sample_valid = support, frame_flags = 0L, reference = id))
+}
+protocol <- list(id = "demo", evidence = "test design", panel_id = "panel",
+  panel_evidence = "test certificate", independent = TRUE, min_span = 10,
+  min_snr = 5, saturation = 255, max_uncertainty = .05,
+  max_temperature_delta = 1)
+u <- list(signal = array(1, d), dark = array(1, d), white = array(1, d),
+          panel = c(.01, .01))
+fit <- hs_reference_calibrate(capture(c(60, 60, 80, 80), "signal", "d"),
+  capture(10, "dark", "e"), capture(110, "white", "f"),
+  data.frame(wavelength = c(550, 650), reflectance = c(.8, .8)), u, protocol)
+matched <- hs_response_apply(fit, plan_a, fit$digest, plan_a$digest)
+hs_response_validate(matched, matched$digest, plan_b$target_digest)
+stopifnot(abs(matched$cube$data[1] - .48) < 1e-12,
+          is.na(matched$valid[2]), is.na(matched$cube$data[2]))
+data.frame(pixel = 1:2, fractional = c(matched$cube$data),
+           standard_uncertainty_bound = c(matched$std_upper))
+```
+
+For measured work, supply `evidence = "measured"` and `records` with the
+paths to the instrument and target tables documented in
+`?hs_response_plan`. Check each table against the laboratory record.
+Keep independently retained digests for every check. Compute the additional
+response uncertainty over the intended range of specimens and conditions.
+The upper bound allows for unknown correlations among bands. Matching a
+common target establishes neither agreement on independent standards nor
+clinical accuracy.
+
 ## Visualization
 
 ### RGB Composite

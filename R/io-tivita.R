@@ -12,6 +12,10 @@
 #' THI, TWI). Those are vendor outputs for comparison, not independent
 #' physiological ground truth or equivalents of this package's research indices.
 #'
+#' A logged Absorbance export is marked `vendor_absorbance`. Neither its
+#' logarithm base nor its processing history is inferred. RawLinear is
+#' labelled `raw` and still requires independent calibration evidence.
+#'
 #' @param path Path to a `*_SpecCube.dat` file.
 #' @param bands Optional integer vector of band indices to read. `NULL`
 #'   (default) reads all bands.
@@ -84,7 +88,8 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
     source = "TIVITA",
     file = path,
     timestamp = tivis.r::tivis_parse_timestamp(basename(path)),
-    processing_mode = if (identical(w$profile$value_unit, "reflectance")) "reflectance" else "unknown",
+    processing_mode = switch(w$profile$value_unit, reflectance = "reflectance",
+      absorbance = "vendor_absorbance", raw_linear = "raw", "unknown"),
     wavelengths_known = known, wavelength_evidence = w$profile$evidence$wavelengths,
     encoding = "linear", physical_gain = w$profile$scale, physical_offset = 0,
     ambient = w$qc$ambient, ambient_pixels = w$qc$ambient_pixels, log_status = w$qc$log_status,
