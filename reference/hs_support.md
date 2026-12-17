@@ -27,4 +27,5 @@ hs_support(cube, target_nm, tolerance_nm = 0)
 ## Value
 
 A data frame with one row per target. Unsupported targets, including
-ties and values outside the measured interval, have missing indices.
+ties, ENVI bad bands and values outside the measured interval, have
+missing indices.

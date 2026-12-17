@@ -1,7 +1,7 @@
 # Read a TIVITA Suite Recording
 
-Reads a Diaspective Vision TIVITA `*_SpecCube.dat` recording through the
-tivis.r package and returns it as an
+Reads a Diaspective Vision TIVITA `*_SpecCube.dat` or `SpecCube.dat`
+recording through the tivis.r package and returns it as an
 [hsi_cube](https://cttir.github.io/hyperspectR/reference/hsi_cube.md).
 
 ## Usage

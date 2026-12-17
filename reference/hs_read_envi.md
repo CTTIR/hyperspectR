@@ -3,7 +3,10 @@
 Reads ENVI format hyperspectral data consisting of a `.hdr` header file
 and a binary data file. Supports BSQ, BIL, and BIP interleave formats. A
 declared `data ignore value` becomes `NA` in either backend. Signed
-32-bit integer payloads retain their full range as R double values.
+32-bit integer payloads retain their full range as R double values. For
+a declared `bbl` (bad bands list), zero marks an excluded band. Its
+values become `NA` without renumbering bands. The original list of
+excluded wavelengths is retained in `metadata$excluded_wavelengths`.
 
 ## Usage
 

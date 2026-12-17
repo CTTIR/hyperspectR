@@ -76,6 +76,37 @@ s$data_range
 #> [1] 0.01982067 0.73056093
 ```
 
+### Verify the layout before analysis
+
+Some TIFF files store a colour preview in the first directory. Check the
+instrument export and directory list before supplying wavelengths. For
+example, if directory 1 is RGB and directories 2 through 52 contain one
+measured band each from 450 to 950 nm in 10 nm steps, use the page
+numbers below. The reader rejects a selection that includes RGB.
+
+``` r
+
+oral <- hs_read_tiff("recording.tif", wavelengths = seq(450, 950, 10),
+                     pages = 2:52)
+stopifnot(identical(oral$metadata$tiff_pages, 2:52))
+```
+
+For a large ENVI image, read a small region first. The built-in reader
+seeks to the requested rows and columns. For pixel-interleaved files it
+reads all channels of the selected pixels before selecting bands. An
+excluded band stays on the wavelength axis with missing values. Check
+support before selecting a pair for an index.
+
+``` r
+
+window <- hs_read_envi("recording.hdr", extent = c(1881, 1931, 2675, 2745))
+window$metadata$excluded_wavelengths
+hs_support(window, c(750, 762, 774))
+```
+
+A supported wavelength establishes spectral coverage only. Check the
+measurement units, sensor quality and calibration evidence separately.
+
 ### Subsetting
 
 You can subset cubes spatially and spectrally while preserving the

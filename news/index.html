@@ -48,7 +48,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="hyperspectr-development-version">hyperspectR (development version)<a class="anchor" aria-label="anchor" href="#hyperspectr-development-version"></a></h2>
-<ul><li><p>The Cubert and oxygenation guides check band availability after smoothing and omit the near-infrared ratio when the 910 nm endpoint is lost.</p></li>
+<ul><li><p>TIFF import preserves stored scanline order on ungeoreferenced images. Use <code>pages</code> to separate spectral planes from multi-channel previews. Reimport affected cubes and check alignment with masks before reuse.</p></li>
+<li><p>ENVI readers retain wavelengths and replace bands excluded by <code>bbl</code> with missing values. Malformed or repeated lists stop import. The built-in reader now seeks directly to the requested image window.</p></li>
+<li><p>Bare <code>SpecCube.dat</code> recordings no longer trigger binary log parsing or collect unpaired previews in pipeline provenance.</p></li>
+<li><p>The Cubert and oxygenation guides check band availability after smoothing and omit the near-infrared ratio when the 910 nm endpoint is lost.</p></li>
 <li><p><code><a href="../reference/hs_reference_calibrate.html">hs_reference_calibrate()</a></code> computes fractional reflectance and standard uncertainty from verified, matched raw captures. <code><a href="../reference/hs_reference_calibrate.html">hs_reference_validate()</a></code> checks result integrity against a retained digest. Legacy calibration helpers now reject processed cubes and vendor data requiring evidence. A calibration flag alone no longer qualifies a TIVITA scale.</p></li>
 <li><p>Use stored Cubert cubes by default. Pass <code>mode = "reflectance"</code> for deliberate SDK processing. Pass <code>slot</code> for original session positions or <code>index</code> for the compressed enumeration. These imports require cuvis.r with <code>cuvis_read_slot()</code> or tivis.r with <code>tivis_read_window()</code>.</p></li>
 <li><p>Keep raw quality codes separate from masks and frame warnings. TIVITA axes without supporting profiles are nominal. Record the layout, quantity, scale and wavelength evidence with <code>tivis_profile()</code>.</p></li>

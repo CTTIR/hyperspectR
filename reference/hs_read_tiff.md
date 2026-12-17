@@ -1,7 +1,8 @@
 # Read a Multi-Channel TIFF File
 
 Reads a multi-band TIFF file as a hyperspectral cube. Requires the
-`terra` package for TIFF reading.
+`terra` package for TIFF reading. Rows follow stored scanline order even
+when the file has no geotransform.
 
 ## Usage
 
@@ -13,7 +14,8 @@ hs_read_tiff(
   verbose = TRUE,
   quantity = "unknown",
   gain = NULL,
-  offset = 0
+  offset = 0,
+  pages = NULL
 )
 ```
 
@@ -25,8 +27,8 @@ hs_read_tiff(
 
 - wavelengths:
 
-  Numeric vector of wavelengths (required for TIFF files as they lack
-  spectral metadata).
+  Verified wavelengths in nm, in the selected page or channel order.
+  Private wavelength tags are not interpreted.
 
 - fwhm:
 
@@ -44,6 +46,13 @@ hs_read_tiff(
 
   Linear conversion parameters applied by
   [`hs_physical()`](https://cttir.github.io/hyperspectR/reference/hs_physical.md).
+
+- pages:
+
+  Optional distinct one-based TIFF directory numbers in band order. Each
+  selected page must contain one channel on the same grid. For a
+  verified RGB preview followed by 51 spectral pages, specify
+  `pages = 2:52`. A single multi-channel image needs no page selector.
 
 ## Value
 
