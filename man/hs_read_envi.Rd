@@ -33,6 +33,9 @@ Reads ENVI format hyperspectral data consisting of a \code{.hdr} header file
 and a binary data file. Supports BSQ, BIL, and BIP interleave formats.
 A declared \verb{data ignore value} becomes \code{NA} in either backend. Signed
 32-bit integer payloads retain their full range as R double values.
+For a declared \code{bbl} (bad bands list), zero marks an excluded band.
+Its values become \code{NA} without renumbering bands. The original list of
+excluded wavelengths is retained in \code{metadata$excluded_wavelengths}.
 }
 \examples{
 hdr_path <- hs_example_files()

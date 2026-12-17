@@ -4,6 +4,9 @@
 #' and a binary data file. Supports BSQ, BIL, and BIP interleave formats.
 #' A declared `data ignore value` becomes `NA` in either backend. Signed
 #' 32-bit integer payloads retain their full range as R double values.
+#' For a declared `bbl` (bad bands list), zero marks an excluded band.
+#' Its values become `NA` without renumbering bands. The original list of
+#' excluded wavelengths is retained in `metadata$excluded_wavelengths`.
 #'
 #' @param path Path to the ENVI header file (.hdr) or binary file.
 #' @param backend Character. `"auto"` (default) uses the deterministic built-in reader. `"builtin"` forces pure-R reader.
@@ -70,6 +73,14 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
     else cube_data[!is.na(cube_data) & cube_data == ignored] <- NA_real_
   }
 
+  # Keep the native band axis. A bad band cannot contribute to a statistic.
+  excluded <- NULL
+  if (!is.null(header$bbl)) {
+    bad <- (if (is.null(bands)) header$bbl else header$bbl[bands]) == 0
+    if (any(bad)) cube_data[, , bad] <- NA_real_
+    excluded <- header$wavelength[header$bbl == 0]
+  }
+
   # Extract wavelengths
   wavelengths <- header$wavelength
   if (!is.null(bands)) {
@@ -88,6 +99,7 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
     data_type = header$data_type,
     wavelengths_known = header$wavelengths_known,
     data_ignore_value = header$data_ignore_value,
+    excluded_wavelengths = excluded,
     physical_gain = if (is.null(bands)) header$physical_gain else header$physical_gain[bands],
     physical_offset = if (is.null(bands)) header$physical_offset else header$physical_offset[bands],
     encoding = if (!is.null(header$physical_gain)) "linear" else NULL,
@@ -111,11 +123,16 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
 #' Read a Multi-Channel TIFF File
 #'
 #' Reads a multi-band TIFF file as a hyperspectral cube. Requires the `terra`
-#' package for TIFF reading.
+#' package for TIFF reading. Rows follow stored scanline order even when
+#' the file has no geotransform.
 #'
 #' @param path Path to multi-channel TIFF file.
-#' @param wavelengths Numeric vector of wavelengths (required for TIFF files
-#'   as they lack spectral metadata).
+#' @param wavelengths Verified wavelengths in nm, in the selected page or
+#'   channel order. Private wavelength tags are not interpreted.
+#' @param pages Optional distinct one-based TIFF directory numbers in band
+#'   order. Each selected page must contain one channel on the same grid.
+#'   For a verified RGB preview followed by 51 spectral pages, specify
+#'   `pages = 2:52`. A single multi-channel image needs no page selector.
 #' @param fwhm Numeric vector of FWHM values. Default `NULL`.
 #' @param quantity Explicit TIFF quantity, independent of the wavelength declaration.
 #' @param gain,offset Linear conversion parameters applied by `hs_physical()`.
@@ -136,7 +153,7 @@ hs_read_envi <- function(path, backend = "auto", bands = NULL,
 #'
 #' @export
 hs_read_tiff <- function(path, wavelengths, fwhm = NULL, verbose = TRUE,
-                         quantity = "unknown", gain = NULL, offset = 0) {
+                         quantity = "unknown", gain = NULL, offset = 0, pages = NULL) {
   if (!is.character(quantity) || length(quantity) != 1L || is.na(quantity) ||
       !quantity %in% c("unknown", "reflectance", "raw", "absorbance")) cli::cli_abort("Invalid TIFF quantity.")
   if (quantity == "reflectance" && is.null(gain)) cli::cli_abort("Declare a TIFF gain, including one for fractions.")
@@ -153,7 +170,28 @@ hs_read_tiff <- function(path, wavelengths, fwhm = NULL, verbose = TRUE,
 
   if (verbose) cli::cli_inform("Reading TIFF: {.file {basename(path)}}")
 
-  r <- terra::rast(path)
+  # GDAL may flatten an RGB thumbnail and single-channel spectral pages
+  # into one raster, or omit directories whose grids differ.
+  keys <- grep("^[[:space:]]*SUBDATASET_[0-9]+_NAME=GTIFF_DIR:[0-9]+:",
+               terra::describe(path), value = TRUE)
+  directories <- as.integer(sub("^.*?GTIFF_DIR:([0-9]+):.*$", "\\1", keys, perl = TRUE))
+  if (!length(directories) && is.null(pages)) {
+    r <- terra::rast(path, noflip = TRUE)
+    if (length(terra::sources(r)) > 1L) cli::cli_abort("Unresolved TIFF pages.")
+  } else {
+    if (!length(directories)) directories <- 1L
+    if (is.null(pages)) pages <- directories
+    if (!is.numeric(pages) || !is.null(dim(pages)) || !length(pages) ||
+        anyDuplicated(pages) || !all(pages %in% directories)) {
+      cli::cli_abort("TIFF pages must be distinct one-based directory numbers.")
+    }
+    pages <- as.integer(pages)
+    inputs <- paste0("GTIFF_DIR:", pages, ":", normalizePath(path, winslash = "/"))
+    r <- terra::rast(inputs, noflip = TRUE)
+    if (terra::nlyr(r) != length(pages) || length(terra::sources(r)) != length(pages)) {
+      cli::cli_abort("Select single-channel TIFF pages on a common grid with {.arg pages}.")
+    }
+  }
   n_layers <- terra::nlyr(r)
 
   if (length(wavelengths) != n_layers) {
@@ -176,6 +214,7 @@ hs_read_tiff <- function(path, wavelengths, fwhm = NULL, verbose = TRUE,
     wavelengths = wavelengths,
     fwhm = fwhm,
     metadata = list(source_file = normalizePath(path, mustWork = FALSE),
+                    tiff_pages = pages,
                     processing_mode = quantity, encoding = if (!is.null(gain)) "linear" else NULL,
                     physical_gain = gain, physical_offset = offset)
   )
@@ -319,6 +358,7 @@ hs_read_cube <- function(path, ...) {
     parts <- strsplit(line, "=", fixed = TRUE)[[1]]
     key <- trimws(tolower(parts[1]))
     val <- trimws(paste(parts[-1], collapse = "="))
+    if (key == "bbl" && !is.null(header[[key]])) cli::cli_abort("Duplicate ENVI bbl.")
     header[[key]] <- val
   }
 
@@ -378,6 +418,18 @@ hs_read_cube <- function(path, ...) {
       cli::cli_abort("Invalid ENVI calibration field {key}.")
     }
     x
+  }
+  if (!is.null(header[["bbl"]])) {
+    value <- trimws(header[["bbl"]])
+    if (startsWith(value, "{") && endsWith(value, "}")) {
+      value <- trimws(substr(value, 2L, nchar(value) - 1L))
+    }
+    if (grepl("^,|,$|,[[:space:]]*,", value)) cli::cli_abort("Empty entry in ENVI bbl.")
+    x <- suppressWarnings(as.numeric(strsplit(value, "[,[:space:]]+")[[1L]]))
+    if (length(x) != result$bands || !all(x %in% c(0, 1))) {
+      cli::cli_abort("ENVI bbl must contain one zero or one per band.")
+    }
+    result$bbl <- x
   }
   factor <- numeric_field("reflectance scale factor")
   gain <- numeric_field("data gain values")
@@ -439,25 +491,51 @@ hs_read_cube <- function(path, ...) {
   con <- file(dat_path, "rb")
   on.exit(close(con), add = TRUE)
 
-  # Skip header offset
-  if (header$header_offset > 0L) {
-    readBin(con, "raw", n = header$header_offset)
+  # Offsets are measured in samples from the end of the header. Compute
+  # them in double precision even for windows beyond the 2 GiB boundary.
+  block <- function(start, n) {
+    seek(con, header$header_offset + start * type_info$size, origin = "start", rw = "read")
+    if (type_info$what == "double") {
+      x <- readBin(con, "double", n = n, size = type_info$size, endian = endian)
+    } else {
+      x <- as.numeric(readBin(con, "integer", n = n, size = type_info$size,
+                              signed = type_info$signed, endian = endian))
+      # Signed int32 includes the bit pattern that R reserves for NA.
+      if (header$data_type == 3L) x[is.na(x)] <- -2147483648
+    }
+    if (length(x) != n) cli::cli_abort("Truncated ENVI data: expected {n} values, received {length(x)}.")
+    x
   }
 
-  # Read all data
-  if (type_info$what == "double") {
-    raw_data <- readBin(con, what = "double", n = n_total,
-                        size = type_info$size, endian = endian)
-  } else {
-    raw_data <- readBin(con, what = "integer", n = n_total,
-                        size = type_info$size, signed = type_info$signed,
-                        endian = endian)
-    raw_data <- as.numeric(raw_data)
-    # R reserves this int32 bit pattern for NA; ENVI signed integers do not.
-    if (header$data_type == 3L) raw_data[is.na(raw_data)] <- -2147483648
+  if (!is.null(extent) || !is.null(bands)) {
+    box <- extent %||% c(1, n_rows, 1, n_cols)
+    take <- bands %||% seq_len(n_bands)
+    height <- box[2] - box[1] + 1
+    width <- box[4] - box[3] + 1
+    y <- as.double(box[1] - 1) + seq_len(height) - 1
+    x <- as.double(box[3] - 1)
+    z <- as.double(take) - 1
+    out <- array(NA_real_, c(height, width, length(take)))
+    if (header$interleave == "bip") {
+      for (i in seq_along(y)) {
+        row <- block((y[i] * n_cols + x) * n_bands, width * n_bands)
+        out[i, , ] <- t(matrix(row, nrow = n_bands)[take, , drop = FALSE])
+      }
+    } else if (header$interleave == "bsq" && width == n_cols) {
+      for (k in seq_along(z)) {
+        plane <- block((z[k] * n_rows + y[1]) * n_cols, height * width)
+        out[, , k] <- matrix(plane, height, width, byrow = TRUE)
+      }
+    } else {
+      for (i in seq_along(y)) {
+        offsets <- if (header$interleave == "bsq") z * n_rows + y[i] else y[i] * n_bands + z
+        for (k in seq_along(z)) out[i, , k] <- block(offsets[k] * n_cols + x, width)
+      }
+    }
+    return(out)
   }
 
-  if (length(raw_data) != n_total) cli::cli_abort("Truncated ENVI data: expected {n_total} values, received {length(raw_data)}.")
+  raw_data <- block(0, n_total)
 
   # Reshape based on interleave
   data <- switch(header$interleave,
@@ -478,16 +556,6 @@ hs_read_cube <- function(path, ...) {
     },
     cli::cli_abort("Unsupported interleave: {header$interleave}")
   )
-
-  # Apply spatial subset
-  if (!is.null(extent)) {
-    data <- data[extent[1]:extent[2], extent[3]:extent[4], , drop = FALSE]
-  }
-
-  # Apply band subset
-  if (!is.null(bands)) {
-    data <- data[, , bands, drop = FALSE]
-  }
 
   data
 }
@@ -523,11 +591,11 @@ hs_read_cube <- function(path, ...) {
   if (!is.finite(expected) || !is.finite(actual) || actual < expected) {
     cli::cli_abort("Truncated ENVI data: expected at least {expected} bytes, found {actual}.")
   }
-  if (!is.null(bands) && (!length(bands) || any(!is.finite(bands)) ||
+  if (!is.null(bands) && (!is.numeric(bands) || !is.null(dim(bands)) || !length(bands) || any(!is.finite(bands)) ||
       any(bands != as.integer(bands)) || any(bands < 1 | bands > header$bands) || anyDuplicated(bands))) {
     cli::cli_abort("Band indices must be unique integers within the available bands.")
   }
-  if (!is.null(extent) && (length(extent) != 4L || any(!is.finite(extent)) ||
+  if (!is.null(extent) && (!is.numeric(extent) || !is.null(dim(extent)) || length(extent) != 4L || any(!is.finite(extent)) ||
       any(extent != as.integer(extent)) || any(extent < 1) || extent[1] > extent[2] ||
       extent[3] > extent[4] || extent[2] > header$lines || extent[4] > header$samples)) {
     cli::cli_abort("Extent must contain ordered row/column bounds within image dimensions.")

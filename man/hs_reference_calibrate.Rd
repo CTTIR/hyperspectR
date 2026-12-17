@@ -13,7 +13,9 @@ hs_reference_validate(result, expected_digest = NULL)
 \item{signal, dark, white}{Three \link{hsi_cube} objects with identical grids,
 selections, wavelengths and FWHM. Supply an explicit binary spatial mask
 and logical three-dimensional \code{metadata$sample_valid} for each. Unknown
-samples remain unknown unless an exclusion is known. Metadata requires
+samples remain unknown unless an exclusion is known. Excluded wavelengths
+are unsupported. Provisional wavelength evidence prevents calibration.
+Metadata requires
 \code{processing_mode = "raw"}, \code{encoding = "linear"}, measured clear
 \code{frame_flags} and a list named \code{reference}. Its fields are \code{role}
 ("signal", "dark" or "white"), a distinct lowercase \code{source_sha256}
@@ -69,6 +71,7 @@ when an input covariance model is required.
 A missing TIVITA frame flag stays missing. For \code{source = "TIVITA"}
 require \code{acquisition_qc} with matched log status, \code{log_sha256},
 \code{context = "ambient_clear"}, \code{ambient = FALSE} and \code{ambient_pixels = 0}.
+If a mode is supplied it must be \code{raw_linear}.
 Each capture must carry \code{external_qa}, a list of class \code{hs_external_qa}
 with \code{verified = TRUE}, \code{raw_linear = TRUE}, matching \code{source_sha256},
 \code{certificate_sha256} and \code{qa_sha256}. These are declarations requiring

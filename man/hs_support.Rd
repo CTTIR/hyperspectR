@@ -15,7 +15,7 @@ hs_support(cube, target_nm, tolerance_nm = 0)
 }
 \value{
 A data frame with one row per target. Unsupported targets, including
-ties and values outside the measured interval, have missing indices.
+ties, ENVI bad bands and values outside the measured interval, have missing indices.
 }
 \description{
 Check Wavelength Support Without Extrapolation

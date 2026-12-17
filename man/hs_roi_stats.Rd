@@ -16,7 +16,8 @@ or a logical mask matrix.}
 A \link[tibble:tibble]{tibble::tibble} with columns \code{wavelength}, \code{mean}, \code{sd}, \code{median},
 \code{min}, \code{max}, \code{n_pixels}, \code{n_roi_pixels}, \code{valid_fraction}, and
 \code{n_repaired_pixels}. Counts and fractions are per band; SD describes
-spatial variation, not uncertainty of an independent-group mean.
+spatial variation, not uncertainty of an independent-group mean. For
+an unknown axis, \code{wavelength} is missing and \code{band} gives the source index.
 }
 \description{
 Computes per-band spectral statistics within a region of interest.

@@ -96,3 +96,16 @@ test_that("an unidentifiable .dat is rejected with guidance", {
 
   expect_error(hs_read_cube(f), "Cannot determine the format")
 })
+
+test_that("a labelled nominal TIVITA axis cannot establish physical support", {
+  skip_if_not_installed("tivis.r")
+  skip_if_not("tivis_profile" %in% getNamespaceExports("tivis.r"))
+  f <- tivis.r::tivis_example_file()
+  profile <- getExportedValue("tivis.r", "tivis_profile")(
+    f, list(wavelengths = 511:518), list(wavelengths = "nominal"))
+  x <- suppressMessages(hs_read_tivita(f, profile = profile, bands = c(1, 3)))
+  expect_identical(x$wavelengths, c(511, 513))
+  expect_false(x$metadata$wavelengths_known)
+  expect_equal(hs_plot_spectra(x)$data$wavelength, c(1, 3))
+  expect_error(hs_support(x, 511), "wavelength")
+})

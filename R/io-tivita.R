@@ -1,6 +1,6 @@
 #' Read a TIVITA Suite Recording
 #'
-#' Reads a Diaspective Vision TIVITA `*_SpecCube.dat` recording through the
+#' Reads a Diaspective Vision TIVITA `*_SpecCube.dat` or `SpecCube.dat` recording through the
 #' \pkg{tivis.r} package and returns it as an [hsi_cube].
 #'
 #' Unlike the Cubert reader, this needs no vendor SDK: the TIVITA container is
@@ -11,6 +11,10 @@
 #' exported beside the recording (RGB rendering, oxygenation, NIR perfusion,
 #' THI, TWI). Those are vendor outputs for comparison, not independent
 #' physiological ground truth or equivalents of this package's research indices.
+#'
+#' A logged Absorbance export is marked `vendor_absorbance`. Neither its
+#' logarithm base nor its processing history is inferred. RawLinear is
+#' labelled `raw` and still requires independent calibration evidence.
 #'
 #' @param path Path to a `*_SpecCube.dat` file.
 #' @param bands Optional integer vector of band indices to read. `NULL`
@@ -72,18 +76,20 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
   }
   arr <- w$data
   wl <- w$wavelengths
-  known <- length(wl) == dim(arr)[3] && all(is.finite(wl))
-  if (!known) wl <- tivis.r::tivis_get_wavelengths(w$profile$bands)[w$bands]
+  supplied <- length(wl) == dim(arr)[3] && all(is.finite(wl))
+  known <- supplied && !any(w$profile$evidence$wavelengths %in% c("nominal", "unavailable"))
+  if (!supplied) wl <- tivis.r::tivis_get_wavelengths(w$profile$bands)[w$bands]
   attr(arr, "wavelengths") <- NULL
-  log_file <- sub("_SpecCube[.]dat$", "_meta.log", path)
-  raw_meta <- tivis.r::tivis_get_metadata(log_file)
-  refs <- tivis.r::tivis_reference_images(path)
+  log_file <- .hs_tivita_log(path)
+  raw_meta <- if (is.null(log_file)) list() else tivis.r::tivis_get_metadata(log_file)
+  refs <- if (is.null(log_file)) character() else tivis.r::tivis_reference_images(path)
 
   metadata <- list(
     source = "TIVITA",
     file = path,
     timestamp = tivis.r::tivis_parse_timestamp(basename(path)),
-    processing_mode = if (identical(w$profile$value_unit, "reflectance")) "reflectance" else "unknown",
+    processing_mode = switch(w$profile$value_unit, reflectance = "reflectance",
+      absorbance = "vendor_absorbance", raw_linear = "raw", "unknown"),
     wavelengths_known = known, wavelength_evidence = w$profile$evidence$wavelengths,
     encoding = "linear", physical_gain = w$profile$scale, physical_offset = 0,
     ambient = w$qc$ambient, ambient_pixels = w$qc$ambient_pixels, log_status = w$qc$log_status,
@@ -98,15 +104,18 @@ hs_read_tivita <- function(path, bands = NULL, verbose = TRUE, profile = NULL,
   )
 
   if (verbose) {
-    cli::cli_inform(
-      "{dim(arr)[2]} cols x {dim(arr)[1]} rows x {dim(arr)[3]} bands, \\
-       {min(wl)}-{max(wl)} nm"
-    )
+    axis <- if (known) paste0(min(wl), "-", max(wl), " nm") else "wavelengths unavailable"
+    cli::cli_inform("{dim(arr)[2]} cols x {dim(arr)[1]} rows x {dim(arr)[3]} bands, {axis}")
   }
 
   hsi_cube(data = arr, wavelengths = wl, metadata = metadata)
 }
 
+
+# Unprefixed recordings have no pairing key for logs or previews.
+.hs_tivita_log <- function(path) {
+  if (grepl("_SpecCube[.]dat$", path)) sub("_SpecCube[.]dat$", "_meta.log", path)
+}
 
 # Does this file look like a TIVITA container? The header is three big-endian
 # uint32 dimensions, and the file size must equal 12 + w*h*b*4 exactly. That

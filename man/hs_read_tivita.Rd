@@ -33,7 +33,7 @@ An \link{hsi_cube} preserving native floats. A nominal axis without
 independent evidence is labelled unknown for quantitative operations.
 }
 \description{
-Reads a Diaspective Vision TIVITA \verb{*_SpecCube.dat} recording through the
+Reads a Diaspective Vision TIVITA \verb{*_SpecCube.dat} or \code{SpecCube.dat} recording through the
 \pkg{tivis.r} package and returns it as an \link{hsi_cube}.
 }
 \details{
@@ -45,6 +45,10 @@ when present, along with the paths of the parameter images the Suite
 exported beside the recording (RGB rendering, oxygenation, NIR perfusion,
 THI, TWI). Those are vendor outputs for comparison, not independent
 physiological ground truth or equivalents of this package's research indices.
+
+A logged Absorbance export is marked \code{vendor_absorbance}. Neither its
+logarithm base nor its processing history is inferred. RawLinear is
+labelled \code{raw} and still requires independent calibration evidence.
 }
 \examples{
 if (requireNamespace("tivis.r", quietly = TRUE)) {

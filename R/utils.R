@@ -96,6 +96,16 @@
   invisible(mask)
 }
 
+.native_band_indices <- function(cube) {
+  n <- dim(cube$data)[3]
+  index <- cube$metadata[["selection"]][["bands"]] %||% seq_len(n)
+  if (!is.numeric(index) || !is.null(dim(index)) || length(index) != n ||
+      any(!is.finite(index) | index < 1 | index != floor(index)) || anyDuplicated(index)) {
+    cli::cli_abort("Invalid source band indices.")
+  }
+  index
+}
+
 # Pixels in rows, bands in columns; masked and nonfinite values are NA.
 # `bands = NULL` selects every band. A band subset is taken from the array
 # before reshaping, so reading one band never copies the whole cube.
@@ -104,6 +114,14 @@
   x <- matrix(values, nrow = prod(dim(cube$data)[1:2]))
   x[!is.finite(x)] <- NA_real_
   if (!is.null(cube$mask)) x[!as.vector(cube$mask), ] <- NA_real_
+  support <- cube$metadata[["sample_valid"]]
+  if (!is.null(support)) {
+    if (!is.logical(support) || !identical(unname(dim(support)), unname(dim(cube$data)))) {
+      cli::cli_abort("Invalid per-sample support grid.")
+    }
+    if (!is.null(bands)) support <- support[, , bands, drop = FALSE]
+    x[!support %in% TRUE] <- NA_real_
+  }
   if (!is.null(cube$metadata[["hypermodR"]])) {
     x <- .hsi_companion_pixels(x, cube, bands)
   }

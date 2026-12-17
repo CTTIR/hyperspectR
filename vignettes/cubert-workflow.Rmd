@@ -131,6 +131,36 @@ The same dark exposure affects both differences in the ratio. Shared panel
 errors also correlate pixels. Quantifying uncertainty after smoothing or
 computing indices requires an additional propagation model.
 
+### Stress the reference with known failures
+
+Here a saturated sample, a weak white exposure and a below-dark signal
+have different causes. Confirm that all three disappear from the output
+and that an unaffected sample recovers the original scene. The map shows
+the propagated standard uncertainty before smoothing.
+
+```{r failure-controls, fig.height=4.2, fig.alt="Map of per-sample standard uncertainty at the selected band, with gaps at three deliberately invalid samples."}
+sample_counts <- 100 + (2000 / .95) * cube$data
+white_counts <- array(2100, d)
+k <- hs_support(cube, 550)$index
+sample_counts[1, 1, k] <- 4095
+sample_counts[2, 1, k] <- 80
+white_counts[3, 1, k] <- 101
+audit <- hs_reference_calibrate(
+  capture(sample_counts, "signal", "d"), capture(100, "dark", "b"),
+  capture(white_counts, "white", "e"), panel, u, rules)
+hs_reference_validate(audit)
+if (!audit$flags$saturation[1, 1, k] || !audit$flags$below_dark[2, 1, k] ||
+    !audit$flags$weak_span[3, 1, k] || any(audit$valid[1:3, 1, k]) ||
+    abs(audit$cube$data[4, 1, k] - cube$data[4, 1, k]) > 1e-12) {
+  cli::cli_abort("The reference controls failed.")
+}
+hs_plot_index(audit$uncertainty[, , k], title = "Standard uncertainty at 550 nm")
+```
+
+Use the unaffected result `calibrated` below. An archived SDK reflectance
+product with a temperature warning needs separate review. Changing a
+display range cannot restore acquisition quality.
+
 ## Step 3: Preprocessing
 
 Apply spectral smoothing to reduce noise:
@@ -142,8 +172,26 @@ hs_plot_spectra(smoothed, pixels = "mean", show_sd = TRUE)
 
 ## Step 4: Computing Indices
 
-```{r fig.width=7, fig.height=6, fig.alt="Research panel in a two-by-two grid: RGB composite, fitted haemoglobin fraction map, near-infrared band ratio map and haemoglobin-band ratio map of the synthetic scene, each with rows and columns as axes and its own colour bar."}
-hs_plot_clinical(smoothed, indices = c("sto2", "npi", "thi"))
+The near-infrared ratio in `hs_npi()` uses a second interval from
+825 to 910 nm. The synthetic input includes 910 nm. Smoothing drops the
+edge bands, so the last centre is now 894 nm. Check the processed grid
+before choosing which maps to show. Here we omit the ratio to avoid
+changing its wavelength interval.
+
+```{r check-panel-support}
+edge <- rbind(
+  input = hs_support(calibrated, 910),
+  smoothed = hs_support(smoothed, 910)
+)
+edge
+if (!edge$supported[1] || edge$supported[2] ||
+    max(smoothed$wavelengths) != 894) {
+  cli::cli_abort("Recheck the panel against the processed wavelength grid.")
+}
+```
+
+```{r supported-panel, fig.width=8.5, fig.height=3.6, fig.alt="Three maps of the synthetic scene show the RGB composite, fitted haemoglobin fraction and haemoglobin-band ratio after smoothing."}
+hs_plot_clinical(smoothed, indices = c("sto2", "thi"), ncol = 3)
 ```
 
 ## Step 5: Saving Results

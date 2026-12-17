@@ -212,3 +212,192 @@ test_that("original per-pixel words survive a derived clear plane", {
   p$signal$metadata$stored_flags <- 80L
   expect_error(do.call(hs_reference_calibrate, p), class = "hs_calibration_error")
 })
+
+response_fixture <- function() {
+  basis <- cbind(c(0, 1, 0, 0, 0), c(0, 0, 0, 1, 0))
+  weights <- cbind(c(.25, .75), c(0, 1))
+  list(response_nm = seq(480, 760, 70), native_nm = c(550, 690), native = basis,
+    target_nm = c(655, 690), target = basis %*% weights, weights = weights,
+    sensor_id = "sensor1", response_id = "response1", setup_id = "bench1",
+    target_id = "test", native_sha256 = strrep("d", 64), target_sha256 = strrep("e", 64),
+    max_tv = c(.01, .01), response_std = c(.001, .002))
+}
+
+test_that("positive mixtures preserve calibration and support without imputation", {
+  a <- reference_fixture()
+  a$signal$metadata$sample_valid[1] <- NA
+  a$white$data[2] <- 255
+  a$dark$metadata$sample_valid[8] <- NA
+  a$signal$data[3] <- 160
+  z <- do.call(hs_reference_calibrate, a)
+  p <- do.call(hs_response_plan, response_fixture())
+  m <- hs_response_apply(z, p, z$digest, p$digest)
+  expect_true(hs_response_validate(m, m$digest, p$target_digest))
+  expect_false(m$qualified)
+  expect_equal(m$tv, c(0, 0), tolerance = 1e-14)
+  expect_equal(m$cube$data[2, 2, ], c(.4375, .45))
+  expect_equal(m$std_upper[2, 2, 1], sum(c(.25, .75) * z$uncertainty[2, 2, ]) + .001)
+  expect_equal(m$std_upper[2, 2, 2], z$uncertainty[2, 2, 2] + .002)
+  expect_identical(m$valid[1:3], c(NA, FALSE, TRUE))
+  expect_identical(m$valid[7:9], c(TRUE, NA, TRUE))
+  expect_true(m$flags$saturation[2] && m$flags$above_one[3] && !m$flags$above_one[9])
+  expect_true(all(is.na(m$cube$data[!m$valid %in% TRUE])))
+  expect_true(all(is.na(m$std_upper[!m$valid %in% TRUE])))
+  expect_equal(hs_roi_stats(m$cube, matrix(TRUE, 2, 3))$n_pixels, c(4, 5))
+  expect_true(hs_reference_validate(z))
+  expect_error(hs_response_validate(m, m$digest, z$digest))
+  expect_error(hs_response_apply(z, p, p$digest, z$digest))
+  m$valid[1] <- TRUE
+  expect_error(hs_response_validate(m, m$digest))
+  p$weights[1] <- .5
+  expect_error(hs_response_apply(z, p, z$digest, p$digest))
+})
+
+test_that("a common target digest excludes the device but includes the reviewed target", {
+  a <- response_fixture()
+  plan <- function() do.call(hs_response_plan, a)
+  p <- plan()
+  a$sensor_id <- "sensor2"
+  a$native_sha256 <- strrep("f", 64)
+  q <- plan()
+  expect_identical(p$target_digest, q$target_digest)
+  expect_false(identical(p$digest, q$digest))
+  a$target_id <- "new"
+  expect_false(identical(p$target_digest, plan()$target_digest))
+  z <- do.call(hs_reference_calibrate, reference_fixture())
+  for (field in c("sensor_id", "response_id", "setup_id", "native_nm")) {
+    a <- response_fixture()
+    a[[field]] <- if (field == "native_nm") c(551, 690) else "different"
+    q <- plan()
+    expect_error(hs_response_apply(z, q, z$digest, q$digest), "identity")
+  }
+})
+
+test_that("response shape, coverage, uncertainty and numerical limits are checked", {
+  a <- response_fixture()
+  plan <- function() do.call(hs_response_plan, a)
+  bad <- function() expect_error(plan(), class = "hs_calibration_error")
+  a$target[3, 1] <- .01
+  bad()
+  a <- response_fixture()
+  a$target[2, 1] <- .27
+  bad()
+  a$max_tv[1] <- .02
+  expect_equal(plan()$tv[1], .27 / 1.02 - .25, tolerance = 1e-14)
+  a <- response_fixture()
+  a$weights[, 1] <- c(-.1, 1.1)
+  bad()
+  a$weights[, 1] <- c(.25, .8)
+  bad()
+  for (key in c("native", "response_nm", "weights", "target", "max_tv", "response_std")) {
+    a <- response_fixture()
+    a[[key]][1] <- NA
+    bad()
+  }
+  a <- response_fixture()
+  a$native[1, 1] <- 1
+  bad()
+  a <- response_fixture()
+  a$native_sha256 <- "unknown"
+  bad()
+  a <- response_fixture()
+  a$evidence <- "measured"
+  a$response_std[1] <- 0
+  bad()
+  # Symmetric curves cross at the middle of the central segment.
+  a <- response_fixture()
+  a$response_nm <- c(410, 550, 690, 830)
+  a$native <- cbind(c(0, 3, 1, 0), c(0, 1, 3, 0))
+  a$weights <- diag(2)
+  a$target <- a$native[, 2:1]
+  a$max_tv <- rep(.4, 2)
+  expect_equal(plan()$tv, rep(.375, 2), tolerance = 1e-14)
+})
+
+test_that("a provisional or excluded wavelength cannot silently enter the response", {
+  a <- reference_fixture()
+  a$signal$metadata$wavelength_evidence <- "nominal"
+  expect_error(do.call(hs_reference_calibrate, a), class = "hs_calibration_error")
+  a <- reference_fixture()
+  a$dark$metadata$excluded_wavelengths <- 550
+  z <- do.call(hs_reference_calibrate, a)
+  expect_false(any(z$valid[, , 1]))
+  expect_true(all(z$valid[, , 2]))
+})
+
+test_that("a matching plan cannot restore a sample lost to uncertainty", {
+  a <- reference_fixture()
+  a$signal$data[3] <- 200
+  z <- do.call(hs_reference_calibrate, a)
+  expect_true(z$flags$uncertain[3])
+  b <- response_fixture()
+  b$response_std[2] <- .04
+  p <- do.call(hs_response_plan, b)
+  m <- hs_response_apply(z, p, z$digest, p$digest)
+  expect_true(m$flags$uncertain[3] && all(m$flags$uncertain[, , 2]))
+  expect_false(m$valid[3] || any(m$valid[, , 2]))
+  expect_true(all(is.na(m$std_upper[, , 2])))
+  expect_true(is.na(m$cube$data[3]))
+  z$valid[3] <- TRUE
+  expect_error(hs_response_apply(z, p, z$digest, p$digest))
+})
+
+test_that("a singleton target preserves all spatial dimensions", {
+  z <- do.call(hs_reference_calibrate, reference_fixture())
+  a <- response_fixture()
+  for (key in c("weights", "target")) a[[key]] <- a[[key]][, 2, drop = FALSE]
+  for (key in c("target_nm", "max_tv", "response_std")) a[[key]] <- a[[key]][2]
+  p <- do.call(hs_response_plan, a)
+  m <- hs_response_apply(z, p, z$digest, p$digest)
+  expect_identical(dim(m$cube$data), c(2L, 3L, 1L))
+  expect_identical(m$cube$data[, , 1], z$cube$data[, , 2])
+})
+
+test_that("measured plans bind matrix values and band order to both reviewed files", {
+  a <- response_fixture()
+  a$evidence <- "measured"
+  make <- function() do.call(hs_response_plan, a)
+  expect_error(make(), "record")
+  files <- c(native = tempfile(), target = tempfile())
+  on.exit(unlink(files))
+  pin <- function(path) {
+    bytes <- readBin(path, "raw", n = file.size(path))
+    paste0(openssl::sha256(bytes), collapse = "")
+  }
+  for (key in names(files)) {
+    body <- apply(cbind(a$response_nm, a[[key]]), 1, paste, collapse = ",")
+    header <- paste(c("nm", a[[paste0(key, "_nm")]]), collapse = ",")
+    writeLines(c(header, body), files[[key]])
+    a[[paste0(key, "_sha256")]] <- pin(files[[key]])
+  }
+  a$records <- files
+  p <- make()
+  expect_identical(p$evidence, "measured")
+  expect_null(p$records)
+  a$native[2, 1] <- .5
+  expect_error(make(), "matrix")
+  a$native[2, 1] <- 1
+  a$target_nm[1] <- 654
+  expect_error(make(), "matrix")
+  a$target_nm[1] <- 655
+  cat("x", file = files[["target"]], append = TRUE)
+  expect_error(make(), "digest")
+  a$target_sha256 <- pin(files[["target"]])
+  expect_error(make(), "record")
+})
+
+test_that("unknown grid declarations and synthetic targets cannot become measured", {
+  for (label in list(NA_character_, " Nominal ", "", "caller_declared")) {
+    a <- reference_fixture()
+    a$signal$metadata$wavelength_evidence <- label
+    expect_error(do.call(hs_reference_calibrate, a), class = "hs_calibration_error")
+  }
+  a <- reference_fixture()
+  a$white$metadata$wavelengths_known <- NA
+  expect_error(do.call(hs_reference_calibrate, a), class = "hs_calibration_error")
+  a <- reference_fixture()
+  z <- do.call(hs_reference_calibrate, a)
+  p <- do.call(hs_response_plan, response_fixture())
+  m <- hs_response_apply(z, p, z$digest, p$digest)
+  expect_error(hs_support(m$cube, 655), "Measured wavelengths")
+})

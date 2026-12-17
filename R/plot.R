@@ -65,7 +65,9 @@ hs_plot_spectra <- function(cube, pixels = "mean", n = 100L,
   .validate_cube(cube)
 
   d <- dim(cube$data)
-  wl <- cube$wavelengths
+  wl <- if (identical(cube$metadata$wavelengths_known, FALSE)) {
+    .native_band_indices(cube)
+  } else cube$wavelengths
 
   if (is.character(pixels) &&
       (length(pixels) != 1L || !pixels %in% c("mean", "random"))) {
@@ -206,7 +208,7 @@ hs_plot_image <- function(cube, wavelength = NULL, band = NULL,
       cli::cli_abort("Band must be a valid band index.")
     }
     actual_wl <- round(cube$wavelengths[band])
-    title <- if (identical(cube$metadata$wavelengths_known, FALSE)) paste0("Band ", band, " (wavelength unknown)") else paste0("Band ", band, " (", actual_wl, " nm)")
+    title <- if (identical(cube$metadata$wavelengths_known, FALSE)) paste0("Band ", .native_band_indices(cube)[band], " (wavelength unknown)") else paste0("Band ", band, " (", actual_wl, " nm)")
   }
 
   img <- .band_matrix(cube, band)

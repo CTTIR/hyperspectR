@@ -45,7 +45,11 @@ print.summary.hsi_cube <- function(x, ...) {
   cli::cli_h1("summary.hsi_cube")
   cli::cli_text("Dimensions: {d[1]} rows x {d[2]} cols x {d[3]} bands")
   wl <- round(x$wavelength_range, 1)
-  cli::cli_text("Wavelengths: {wl[1]}-{wl[2]} nm")
+  if (identical(x$metadata$wavelengths_known, FALSE)) {
+    cli::cli_text("Wavelengths unavailable. Use source band indices.")
+  } else {
+    cli::cli_text("Wavelengths: {wl[1]}-{wl[2]} nm")
+  }
   cli::cli_text("Valid pixels: {format_percent(x$n_valid_pixels, x$n_total_pixels)}")
   cli::cli_text("Data range: {format_range(x$data_range)}")
   cli::cli_text("Band means: {format_range(x$band_means)}")

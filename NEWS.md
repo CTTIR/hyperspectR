@@ -1,5 +1,24 @@
 # hyperspectR (development version)
 
+* Match predeclared response curves after panel calibration with
+  `hs_response_plan()` and `hs_response_apply()`. Check weighted support,
+  response mismatch and uncertainty before comparing instruments.
+* Raw reference calibration rejects provisional wavelengths and propagates
+  excluded bands. Explicit TIVITA Absorbance exports retain a distinct
+  domain to prevent assuming an undocumented logarithm base.
+
+* TIFF import preserves stored scanline order on ungeoreferenced images.
+  Use `pages` to separate spectral planes from multi-channel previews.
+  Reimport affected cubes and check alignment with masks before reuse.
+* ENVI readers retain wavelengths and replace bands excluded by `bbl`
+  with missing values. Malformed or repeated lists stop import.
+  The built-in reader now seeks directly to the requested image window.
+* Bare `SpecCube.dat` recordings no longer trigger binary log parsing
+  or collect unpaired previews in pipeline provenance.
+
+* The Cubert and oxygenation guides check band availability after smoothing
+  and omit the near-infrared ratio when the 910 nm endpoint is lost.
+
 * `hs_reference_calibrate()` computes fractional reflectance and standard
   uncertainty from verified, matched raw captures. `hs_reference_validate()`
   checks result integrity against a retained digest. Legacy calibration

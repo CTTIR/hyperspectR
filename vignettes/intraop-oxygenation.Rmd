@@ -91,27 +91,43 @@ fit <- hs_beer_lambert(smoothed)
 hs_plot_index(fit$sto2, title = "Fitted Hb fraction (%)", palette = "sto2")
 ```
 
+### Inspect the residual error first
+
+A plausible fraction can still come from a poor fit. Examine the status
+and the root mean squared error in absorbance on the same pixels. The
+plot preserves the original grid, so edges can be compared with the
+fitted fraction image above.
+
+```{r residual-map, fig.height=4.2, fig.alt="Spatial pattern in the residual absorbance error of a two-component fit to the synthetic scene."}
+table(fit$status, useNA = "always")
+if (!identical(dim(fit$rmse), dim(fit$sto2)) ||
+    !all(is.finite(fit$rmse[fit$status == "ok"]))) {
+  cli::cli_abort("The residual map is inconsistent with the fit.")
+}
+hs_plot_index(fit$rmse, title = "Residual error in absorbance")
+```
+
 ## Step 5: ROI-Based Statistical Analysis
 
 ```{r fig.alt="Line plot of the mean reflectance spectra of two regions of interest with shaded bands of one standard deviation, from about 450 to 890 nm."}
 # Define ROIs for different surgical field regions
-roi_healthy <- hs_roi_rect(smoothed, x_range = c(1, 20), y_range = c(1, 20))
-roi_ischemic <- hs_roi_rect(smoothed, x_range = c(30, 50), y_range = c(1, 20))
+roi_left <- hs_roi_rect(smoothed, x_range = c(1, 20), y_range = c(1, 20))
+roi_right <- hs_roi_rect(smoothed, x_range = c(30, 50), y_range = c(1, 20))
 
-stats_healthy <- hs_roi_stats(smoothed, roi_healthy)
-stats_ischemic <- hs_roi_stats(smoothed, roi_ischemic)
+stats_left <- hs_roi_stats(smoothed, roi_left)
+stats_right <- hs_roi_stats(smoothed, roi_right)
 
 library(ggplot2)
 ggplot() +
-  geom_ribbon(data = stats_healthy,
+  geom_ribbon(data = stats_left,
               aes(x = wavelength, ymin = mean - sd, ymax = mean + sd),
               fill = "#2E86AB", alpha = 0.3) +
-  geom_line(data = stats_healthy,
+  geom_line(data = stats_left,
             aes(x = wavelength, y = mean, color = "Region 1"), linewidth = 0.8) +
-  geom_ribbon(data = stats_ischemic,
+  geom_ribbon(data = stats_right,
               aes(x = wavelength, ymin = mean - sd, ymax = mean + sd),
               fill = "#E41A1C", alpha = 0.3) +
-  geom_line(data = stats_ischemic,
+  geom_line(data = stats_right,
             aes(x = wavelength, y = mean, color = "Region 2"), linewidth = 0.8) +
   scale_color_manual(values = c("Region 1" = "#2E86AB", "Region 2" = "#E41A1C")) +
   labs(x = "Wavelength (nm)", y = "Reflectance",
@@ -121,13 +137,38 @@ ggplot() +
 
 ## Step 6: Research Panel
 
-```{r fig.width=7, fig.height=6, fig.alt="Research panel in a two-by-two grid: RGB composite, fitted haemoglobin fraction map, near-infrared band ratio map and haemoglobin-band ratio map of the synthetic scene, each with rows and columns as axes and its own colour bar."}
-hs_plot_clinical(smoothed)
+The near-infrared ratio in `hs_npi()` uses a second interval from
+825 to 910 nm. The synthetic input includes 910 nm. Smoothing drops the
+edge bands, so the last centre is now 886 nm. Check the processed grid
+before choosing which maps to show. Here we omit the ratio to avoid
+changing its wavelength interval.
+
+```{r check-panel-support}
+edge <- rbind(
+  input = hs_support(cube, 910),
+  smoothed = hs_support(smoothed, 910)
+)
+edge
+if (!edge$supported[1] || edge$supported[2] ||
+    max(smoothed$wavelengths) != 886) {
+  cli::cli_abort("Recheck the panel against the processed wavelength grid.")
+}
+```
+
+```{r supported-panel, fig.width=8.5, fig.height=3.6, fig.alt="Three maps of the synthetic scene show the RGB composite, fitted haemoglobin fraction and haemoglobin-band ratio after smoothing."}
+hs_plot_clinical(smoothed, indices = c("sto2", "thi"), ncol = 3)
 ```
 
 ## Step 7: PCA for Quality Assessment
 
-```{r fig.width=10, fig.height=4}
+```{r pc-scores, fig.height=4.2, fig.alt="Spatial scores of the leading principal component, showing image structure retained after smoothing."}
 pca <- hs_pca(smoothed, n_components = 3)
-cat("Variance explained:", round(pca$variance_explained * 100, 1), "%\n")
+round(pca$variance_explained * 100, 1)
+hs_plot_index(pca$scores[, , 1], title = "First component score")
 ```
+
+
+The sign of a component can reverse across numerical implementations.
+Use the spatial pattern and variance share for orientation. For
+prediction, fit smoothing choices and any learned projection using
+training acquisitions before examining the held-out cases.

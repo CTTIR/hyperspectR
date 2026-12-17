@@ -80,6 +80,10 @@ both the current cube and background workers.
 
 ## Guides
 
+[Browse the illustrated guides](https://cttir.github.io/hyperspectR/articles/index.html)
+for worked checks of TIVITA band identities, Cubert reference uncertainty,
+response width, model residuals and repeated observations.
+
 | Guide | What you will learn |
 |---|---|
 | [Explore a cube](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd) | Inspect wavelengths, plot a mean spectrum and launch the Explorer. |
@@ -99,6 +103,15 @@ both the current cube and background workers.
 - **Visualization**: ggplot2-based spectral plots, research panel displays, interactive Shiny app
 - **Research scope**: Spectral measurements and model sensitivity; the supplied
   examples do not establish tissue oxygen saturation or diagnostic performance
+
+## Comparing calibrated instruments
+
+[Match calibrated bands across instruments](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd#match-calibrated-bands-across-instruments)
+with a shared response definition. `hs_response_plan()` verifies measured
+response files, coverage and a prespecified shape tolerance. Apply the plan
+to a checked `hs_reference_calibrate()` result using `hs_response_apply()`.
+Retain missing support, original quality records and uncertainty bounds
+when comparing devices. Independent agreement testing is still required.
 
 ## Corrected research semantics
 
