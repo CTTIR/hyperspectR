@@ -1,5 +1,9 @@
 # hyperspectR (development version)
 
+* Estimate convex band weights from response curves alone with
+  `hs_response_weights()`. Use `hs_response_protocol()` and
+  `hs_response_audit()` to check two plans against a reserved panel
+  with correlated reference uncertainty and explicit bias limits.
 * Match predeclared response curves after panel calibration with
   `hs_response_plan()` and `hs_response_apply()`. Check weighted support,
   response mismatch and uncertainty before comparing instruments.

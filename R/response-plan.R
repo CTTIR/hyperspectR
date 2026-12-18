@@ -109,7 +109,7 @@
 #' @param result Intact result from [hs_reference_calibrate()].
 #' @param plan Intact output of `hs_response_plan()`.
 #' @param result_digest,plan_digest Independently retained SHA-256 digests.
-#' @param x A plan or matched result.
+#' @param x A plan, matched result, [hs_response_protocol()] or [hs_response_audit()] result.
 #' @param expected_digest Independently retained SHA-256 digest of `x`.
 #' @param target_digest Optional common target digest. Supply when checking
 #'   both device results against the same target.
@@ -204,7 +204,8 @@ hs_response_plan <- function(response_nm, native_nm, native, target_nm, target, 
 #' @export
 hs_response_validate <- function(x, expected_digest, target_digest = NULL) {
   .ref_require(.ref_fields(x, c("contract", "digest", "target_digest")) &&
-    .ref_text(x$contract) && x$contract %in% c("response-plan-v1", "response-match-v1") &&
+    .ref_text(x$contract) && x$contract %in% c("response-plan-v1", "response-match-v1",
+                                        "response-protocol-v1", "response-audit-v1") &&
     .ref_sha(expected_digest) && identical(x$digest, expected_digest) &&
     identical(x$digest, .ref_digest(x[names(x) != "digest"])) &&
     (is.null(target_digest) || identical(x$target_digest, target_digest)),
