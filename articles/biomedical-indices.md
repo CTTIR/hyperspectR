@@ -24,8 +24,8 @@ library(hyperspectR)
 
 ## Haemoglobin Absorption
 
-Tissue oxygenation assessment via HSI relies on the distinct absorption
-spectra of oxyhaemoglobin (HbO2) and deoxyhaemoglobin (Hb).
+The assessment of tissue oxygenation by HSI is based on the distinct
+absorption spectra of oxyhaemoglobin (HbO2) and deoxyhaemoglobin (Hb).
 
 ``` r
 
@@ -125,9 +125,9 @@ one.](biomedical-indices_files/figure-html/unnamed-chunk-6-1.png)
 ## Compare two spectral responses at the same centre
 
 Two instruments can report the same centre while averaging different
-parts of an absorption feature. Here both synthetic profiles observe a
-flat standard and a narrow dip. The narrower response should resolve a
-deeper dip, while the flat standard stays unchanged.
+parts of an absorption feature. Both synthetic profiles are assessed
+with a flat standard and a narrow dip. The narrower response should
+resolve a deeper dip, while the flat standard stays unchanged.
 
 ``` r
 

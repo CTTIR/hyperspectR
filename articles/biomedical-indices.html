@@ -112,7 +112,7 @@
 <div class="section level2">
 <h2 id="haemoglobin-absorption">Haemoglobin Absorption<a class="anchor" aria-label="anchor" href="#haemoglobin-absorption"></a>
 </h2>
-<p>Tissue oxygenation assessment via HSI relies on the distinct
+<p>The assessment of tissue oxygenation by HSI is based on the distinct
 absorption spectra of oxyhaemoglobin (HbO2) and deoxyhaemoglobin
 (Hb).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -185,9 +185,9 @@ interval remains unsupported.</p>
 <h2 id="compare-two-spectral-responses-at-the-same-centre">Compare two spectral responses at the same centre<a class="anchor" aria-label="anchor" href="#compare-two-spectral-responses-at-the-same-centre"></a>
 </h2>
 <p>Two instruments can report the same centre while averaging different
-parts of an absorption feature. Here both synthetic profiles observe a
-flat standard and a narrow dip. The narrower response should resolve a
-deeper dip, while the flat standard stays unchanged.</p>
+parts of an absorption feature. Both synthetic profiles are assessed
+with a flat standard and a narrow dip. The narrower response should
+resolve a deeper dip, while the flat standard stays unchanged.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nm</span> <span class="op">&lt;-</span> <span class="fl">520</span><span class="op">:</span><span class="fl">580</span></span>
 <span><span class="va">standards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>flat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">.6</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">nm</span><span class="op">)</span><span class="op">)</span>,</span>

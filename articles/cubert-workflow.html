@@ -112,12 +112,12 @@
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>This vignette demonstrates the package’s ENVI and calibration
-interfaces using synthetic data. Device support tests use fixtures and
-SDK mocks; real camera sessions remain an external validation
-requirement. Read wavelength, FWHM, processing mode and acquisition
-settings from each recording. Do not infer them from a model name or
-this demonstration’s defaults.</p>
+<p>The ENVI and calibration interfaces of the package are illustrated
+using synthetic data. Device support tests use fixtures and SDK mocks;
+real camera sessions remain an external validation requirement. Read
+wavelength, FWHM, processing mode and acquisition settings from each
+recording. Do not infer them from a model name or this demonstration’s
+defaults.</p>
 </div>
 <div class="section level2">
 <h2 id="step-1-reading-envi-data">Step 1: Reading ENVI Data<a class="anchor" aria-label="anchor" href="#step-1-reading-envi-data"></a>
@@ -151,12 +151,12 @@ this demonstration’s defaults.</p>
 quantitative use. A warning on the stored measurement survives SDK
 reprocessing. Do not feed stored reflectance through a second dark or
 white correction.</p>
-<p>For this worked example we generate three separate raw exposures from
-the simulated scene. All digests, settings, uncertainties and thresholds
-below are synthetic. For recordings, verify exposure identities,
-detector linearity, temperature, the panel certificate and the
-acquisition protocol independently. Use measured quality masks and flags
-for every exposure.</p>
+<p>Three separate raw exposures are generated from the simulated scene.
+All digests, settings, uncertainties and thresholds below are synthetic.
+For recordings, verify exposure identities, detector linearity,
+temperature, the panel certificate and the acquisition protocol
+independently. Use measured quality masks and flags for every
+exposure.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">cube</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="va">capture</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">counts</span>, <span class="va">role</span>, <span class="va">key</span><span class="op">)</span> <span class="op">{</span></span>
@@ -198,10 +198,11 @@ propagation model.</p>
 <div class="section level3">
 <h3 id="stress-the-reference-with-known-failures">Stress the reference with known failures<a class="anchor" aria-label="anchor" href="#stress-the-reference-with-known-failures"></a>
 </h3>
-<p>Here a saturated sample, a weak white exposure and a below-dark
-signal have different causes. Confirm that all three disappear from the
-output and that an unaffected sample recovers the original scene. The
-map shows the propagated standard uncertainty before smoothing.</p>
+<p>In this example, saturation of a sample, a weak white exposure and a
+below-dark signal have different causes. Confirm that all three
+disappear from the output and that an unaffected sample recovers the
+original scene. The map shows the propagated standard uncertainty before
+smoothing.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sample_counts</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">+</span> <span class="op">(</span><span class="fl">2000</span> <span class="op">/</span> <span class="fl">.95</span><span class="op">)</span> <span class="op">*</span> <span class="va">cube</span><span class="op">$</span><span class="va">data</span></span>
 <span><span class="va">white_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">2100</span>, <span class="va">d</span><span class="op">)</span></span>
@@ -240,8 +241,9 @@ review. Changing a display range cannot restore acquisition quality.</p>
 <p>The near-infrared ratio in <code><a href="../reference/hs_npi.html">hs_npi()</a></code> uses a second
 interval from 825 to 910 nm. The synthetic input includes 910 nm.
 Smoothing drops the edge bands, so the last centre is now 894 nm. Check
-the processed grid before choosing which maps to show. Here we omit the
-ratio to avoid changing its wavelength interval.</p>
+the processed grid before choosing which maps to show. The ratio is
+omitted to avoid changing the wavelength interval on which it is
+based.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">edge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  input <span class="op">=</span> <span class="fu"><a href="../reference/hs_support.html">hs_support</a></span><span class="op">(</span><span class="va">calibrated</span>, <span class="fl">910</span><span class="op">)</span>,</span>

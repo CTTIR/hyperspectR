@@ -125,7 +125,7 @@
 <div class="section level3">
 <h3 id="creating-and-inspecting-a-cube">Creating and Inspecting a Cube<a class="anchor" aria-label="anchor" href="#creating-and-inspecting-a-cube"></a>
 </h3>
-<p>hyperspectR provides synthetic data generators for testing and
+<p>In hyperspectR, synthetic data can be generated for testing and
 demonstration. <code><a href="../reference/hs_example_cube.html">hs_example_cube()</a></code> creates a 30x30 pixel
 tissue scene with 61 spectral bands spanning 430-910 nm:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -180,8 +180,8 @@ separately.</p>
 <div class="section level3">
 <h3 id="subsetting">Subsetting<a class="anchor" aria-label="anchor" href="#subsetting"></a>
 </h3>
-<p>You can subset cubes spatially and spectrally while preserving the
-class:</p>
+<p>Subsets of a cube can be selected in the spatial and spectral
+dimensions while retaining its class:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">cube</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">30</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span></span>
@@ -279,7 +279,7 @@ evidence bounds the spectral range by 0.8, a TV of 0.01 bounds that
 component of absolute bias by 0.008. Keep this bias bound separate from
 random uncertainty. Choose weights and limits before observing
 validation outcomes.</p>
-<p>The second pixel below has unknown support in the second native band.
+<p>For the second pixel, support in the second native band is unknown.
 It cannot contribute to the weighted estimate. No remaining weight is
 increased to compensate for a missing measurement.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -327,7 +327,7 @@ agreement on independent standards nor clinical accuracy.</p>
 <p>A flat panel can hide a shape error. Reserve a flat standard and two
 opposite slopes. Check the two plans above alongside a deliberate
 failure in which the first instrument gives excess weight to its shorter
-band. The wider shape allowance below is solely for this negative
+band. The wider shape allowance applies exclusively to this negative
 control. Compare every projected value with the same target and then
 compare the instruments directly. All margins are illustrative
 fractional units.</p>

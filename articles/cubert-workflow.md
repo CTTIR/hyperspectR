@@ -24,9 +24,9 @@ library(hyperspectR)
 
 ## Overview
 
-This vignette demonstrates the package’s ENVI and calibration interfaces
-using synthetic data. Device support tests use fixtures and SDK mocks;
-real camera sessions remain an external validation requirement. Read
+The ENVI and calibration interfaces of the package are illustrated using
+synthetic data. Device support tests use fixtures and SDK mocks; real
+camera sessions remain an external validation requirement. Read
 wavelength, FWHM, processing mode and acquisition settings from each
 recording. Do not infer them from a model name or this demonstration’s
 defaults.
@@ -69,12 +69,11 @@ to check its encoding and quality before quantitative use. A warning on
 the stored measurement survives SDK reprocessing. Do not feed stored
 reflectance through a second dark or white correction.
 
-For this worked example we generate three separate raw exposures from
-the simulated scene. All digests, settings, uncertainties and thresholds
-below are synthetic. For recordings, verify exposure identities,
-detector linearity, temperature, the panel certificate and the
-acquisition protocol independently. Use measured quality masks and flags
-for every exposure.
+Three separate raw exposures are generated from the simulated scene. All
+digests, settings, uncertainties and thresholds below are synthetic. For
+recordings, verify exposure identities, detector linearity, temperature,
+the panel certificate and the acquisition protocol independently. Use
+measured quality masks and flags for every exposure.
 
 ``` r
 
@@ -120,10 +119,11 @@ propagation model.
 
 ### Stress the reference with known failures
 
-Here a saturated sample, a weak white exposure and a below-dark signal
-have different causes. Confirm that all three disappear from the output
-and that an unaffected sample recovers the original scene. The map shows
-the propagated standard uncertainty before smoothing.
+In this example, saturation of a sample, a weak white exposure and a
+below-dark signal have different causes. Confirm that all three
+disappear from the output and that an unaffected sample recovers the
+original scene. The map shows the propagated standard uncertainty before
+smoothing.
 
 ``` r
 
@@ -173,8 +173,9 @@ The near-infrared ratio in
 [`hs_npi()`](https://cttir.github.io/hyperspectR/reference/hs_npi.md)
 uses a second interval from 825 to 910 nm. The synthetic input includes
 910 nm. Smoothing drops the edge bands, so the last centre is now 894
-nm. Check the processed grid before choosing which maps to show. Here we
-omit the ratio to avoid changing its wavelength interval.
+nm. Check the processed grid before choosing which maps to show. The
+ratio is omitted to avoid changing the wavelength interval on which it
+is based.
 
 ``` r
 

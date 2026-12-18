@@ -24,10 +24,10 @@ library(hyperspectR)
 
 ## Scope
 
-This example compares regions in a synthetic image. The package has not
-been validated to diagnose compartment syndrome, detect ischaemia, or
-replace clinical assessment. No clinical threshold is defined by these
-simulated outputs.
+The regional comparison is based on a synthetic image. The package has
+not been validated to diagnose compartment syndrome, detect ischaemia,
+or replace clinical assessment. No clinical threshold is defined by
+these simulated outputs.
 
 ## Simulating a Demonstration Scene
 
@@ -147,6 +147,7 @@ Repeating the first subject shifts the row mean away from the
 equal-subject
 mean.](compartment-syndrome_files/figure-html/group-balance-1.png)
 
-Equal subject weighting answers a question about subjects. Row weighting
-gives extra influence to whoever contributes more records. In a real
-study, define the unit and pairing before inspecting the measurements.
+Equal subject weighting answers a question about subjects. With row
+weighting, individuals contributing more records have a greater
+influence on the result. In a real study, define the unit and pairing
+before inspecting the measurements.

@@ -24,7 +24,7 @@ library(hyperspectR)
 
 ## Overview
 
-This vignette demonstrates a research processing workflow on a synthetic
+The processing steps used for research are illustrated with a synthetic
 scene. The simulator is not a tissue measurement or an independent
 validation dataset. No surgical decision or diagnostic threshold follows
 from these examples.
@@ -146,8 +146,9 @@ The near-infrared ratio in
 [`hs_npi()`](https://cttir.github.io/hyperspectR/reference/hs_npi.md)
 uses a second interval from 825 to 910 nm. The synthetic input includes
 910 nm. Smoothing drops the edge bands, so the last centre is now 886
-nm. Check the processed grid before choosing which maps to show. Here we
-omit the ratio to avoid changing its wavelength interval.
+nm. Check the processed grid before choosing which maps to show. The
+ratio is omitted to avoid changing the wavelength interval on which it
+is based.
 
 ``` r
 

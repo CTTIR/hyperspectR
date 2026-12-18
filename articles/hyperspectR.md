@@ -36,7 +36,7 @@ library(hyperspectR)
 
 ### Creating and Inspecting a Cube
 
-hyperspectR provides synthetic data generators for testing and
+In hyperspectR, synthetic data can be generated for testing and
 demonstration.
 [`hs_example_cube()`](https://cttir.github.io/hyperspectR/reference/hs_example_cube.md)
 creates a 30x30 pixel tissue scene with 61 spectral bands spanning
@@ -109,8 +109,8 @@ measurement units, sensor quality and calibration evidence separately.
 
 ### Subsetting
 
-You can subset cubes spatially and spectrally while preserving the
-class:
+Subsets of a cube can be selected in the spatial and spectral dimensions
+while retaining its class:
 
 ``` r
 
@@ -229,7 +229,7 @@ component of absolute bias by 0.008. Keep this bias bound separate from
 random uncertainty. Choose weights and limits before observing
 validation outcomes.
 
-The second pixel below has unknown support in the second native band. It
+For the second pixel, support in the second native band is unknown. It
 cannot contribute to the weighted estimate. No remaining weight is
 increased to compensate for a missing measurement.
 
@@ -282,7 +282,7 @@ clinical accuracy.
 A flat panel can hide a shape error. Reserve a flat standard and two
 opposite slopes. Check the two plans above alongside a deliberate
 failure in which the first instrument gives excess weight to its shorter
-band. The wider shape allowance below is solely for this negative
+band. The wider shape allowance applies exclusively to this negative
 control. Compare every projected value with the same target and then
 compare the instruments directly. All margins are illustrative
 fractional units.
