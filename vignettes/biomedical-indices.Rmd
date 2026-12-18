@@ -58,8 +58,8 @@ library(hyperspectR)
 
 ## Haemoglobin Absorption
 
-Tissue oxygenation assessment via HSI relies on the distinct absorption
-spectra of oxyhaemoglobin (HbO2) and deoxyhaemoglobin (Hb).
+The assessment of tissue oxygenation by HSI is based on the distinct
+absorption spectra of oxyhaemoglobin (HbO2) and deoxyhaemoglobin (Hb).
 
 ```{r fig.alt="Line plot of the tabulated molar extinction coefficients of oxyhaemoglobin and deoxyhaemoglobin from 430 to 910 nm; both are highest at the blue end, show peaks between 540 and 580 nm and are low in the near infrared."}
 hb_data <- hs_chromophore_data(c("HbO2", "Hb"), wavelength_range = c(430, 910))
@@ -122,10 +122,10 @@ hs_plot_index(ndi, title = "NDI at 542 and 662 nm", range = c(-1, 1))
 
 ## Compare two spectral responses at the same centre
 
-Two instruments can report the same centre while averaging different
-parts of an absorption feature. Here both synthetic profiles observe
-a flat standard and a narrow dip. The narrower response should resolve
-a deeper dip, while the flat standard stays unchanged.
+Two instruments can report the same centre while averaging different parts of
+an absorption feature. Both synthetic profiles are assessed with a flat
+standard and a narrow dip. The narrower response should resolve a deeper dip,
+while the flat standard stays unchanged.
 
 ```{r response-width, fig.height=3.8, fig.alt="A synthetic absorption dip with two response-weighted observations at 550 nm. The narrow response retains a deeper dip than the broad response."}
 nm <- 520:580
