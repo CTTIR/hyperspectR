@@ -2,6 +2,15 @@
 
 ## hyperspectR (development version)
 
+- Estimate convex band weights from response curves alone with
+  [`hs_response_weights()`](https://cttir.github.io/hyperspectR/reference/hs_response_weights.md).
+  Use
+  [`hs_response_protocol()`](https://cttir.github.io/hyperspectR/reference/hs_response_protocol.md)
+  and
+  [`hs_response_audit()`](https://cttir.github.io/hyperspectR/reference/hs_response_protocol.md)
+  to check two plans against a reserved panel with correlated reference
+  uncertainty and explicit bias limits.
+
 - Match predeclared response curves after panel calibration with
   [`hs_response_plan()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md)
   and

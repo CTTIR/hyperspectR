@@ -59,6 +59,8 @@
 <url><loc>https://cttir.github.io/hyperspectR/reference/hs_reference_calibrate.html</loc></url>
 <url><loc>https://cttir.github.io/hyperspectR/reference/hs_resample.html</loc></url>
 <url><loc>https://cttir.github.io/hyperspectR/reference/hs_response_plan.html</loc></url>
+<url><loc>https://cttir.github.io/hyperspectR/reference/hs_response_protocol.html</loc></url>
+<url><loc>https://cttir.github.io/hyperspectR/reference/hs_response_weights.html</loc></url>
 <url><loc>https://cttir.github.io/hyperspectR/reference/hs_roi_polygon.html</loc></url>
 <url><loc>https://cttir.github.io/hyperspectR/reference/hs_roi_rect.html</loc></url>
 <url><loc>https://cttir.github.io/hyperspectR/reference/hs_roi_stats.html</loc></url>

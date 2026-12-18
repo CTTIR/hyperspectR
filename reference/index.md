@@ -45,10 +45,15 @@ Radiometric calibration and correction
   [`hs_reference_validate()`](https://cttir.github.io/hyperspectR/reference/hs_reference_calibrate.md)
   : Compute reflectance and standard uncertainty from matched raw
   exposures
+- [`hs_response_weights()`](https://cttir.github.io/hyperspectR/reference/hs_response_weights.md)
+  : Choose convex weights from instrument and target response curves
 - [`hs_response_plan()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md)
   [`hs_response_validate()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md)
   [`hs_response_apply()`](https://cttir.github.io/hyperspectR/reference/hs_response_plan.md)
   : Match calibrated bands to a common effective response
+- [`hs_response_protocol()`](https://cttir.github.io/hyperspectR/reference/hs_response_protocol.md)
+  [`hs_response_audit()`](https://cttir.github.io/hyperspectR/reference/hs_response_protocol.md)
+  : Screen two response plans against a reserved panel of spectra
 - [`hs_dark_correct()`](https://cttir.github.io/hyperspectR/reference/hs_dark_correct.md)
   : Apply Dark Current Correction
 - [`hs_white_normalize()`](https://cttir.github.io/hyperspectR/reference/hs_white_normalize.md)

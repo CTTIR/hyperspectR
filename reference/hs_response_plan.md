@@ -103,7 +103,11 @@ hs_response_apply(result, plan, result_digest, plan_digest)
 
 - x:
 
-  A plan or matched result.
+  A plan, matched result,
+  [`hs_response_protocol()`](https://cttir.github.io/hyperspectR/reference/hs_response_protocol.md)
+  or
+  [`hs_response_audit()`](https://cttir.github.io/hyperspectR/reference/hs_response_protocol.md)
+  result.
 
 - expected_digest:
 

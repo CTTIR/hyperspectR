@@ -193,7 +193,11 @@ nm <- seq(500, 700, 50)
 basis <- cbind(c(0, 1, .5, 0, 0), c(0, 0, .5, 1, 0))
 mix <- matrix(c(.5, .5), 2)
 goal <- basis %*% mix
-plan_a <- hs_response_plan(nm, c(550, 650), basis, 600, goal, mix,
+mixture <- hs_response_weights(nm, c(550, 650), basis, 600, goal)
+if (!all(mixture$covered) || mixture$relative_gap > 1e-10) {
+  cli::cli_abort("Inspect coverage and convergence before registering the plan.")
+}
+plan_a <- hs_response_plan(nm, c(550, 650), basis, 600, goal, mixture$weights,
   "A", "lens-a", "bench", "common", strrep("a", 64),
   strrep("c", 64), max_tv = .01, response_std = .001)
 plan_b <- hs_response_plan(nm, 600, goal, 600, goal, matrix(1),
@@ -216,11 +220,14 @@ ggplot2::ggplot(curves, ggplot2::aes(wavelength, response, colour = band)) +
 mixture forms a broad flat central
 target.](hyperspectR_files/figure-html/response-comparison-1.png)
 
-Total variation measures the remaining difference in curve shape. If
-independent evidence bounds the spectral range by 0.8, a TV of 0.01
-bounds that component of absolute bias by 0.008. Keep this bias bound
-separate from random uncertainty. Choose weights and limits before
-observing validation outcomes.
+The optimizer uses the response curves alone. Its gap bounds the
+suboptimality of the squared-error objective. Inspect the selected
+contributors and their measurement quality separately. Total variation
+measures the remaining difference in curve shape. If independent
+evidence bounds the spectral range by 0.8, a TV of 0.01 bounds that
+component of absolute bias by 0.008. Keep this bias bound separate from
+random uncertainty. Choose weights and limits before observing
+validation outcomes.
 
 The second pixel below has unknown support in the second native band. It
 cannot contribute to the weighted estimate. No remaining weight is
@@ -269,6 +276,80 @@ uncertainty over the intended range of specimens and conditions. The
 upper bound allows for unknown correlations among bands. Matching a
 common target establishes neither agreement on independent standards nor
 clinical accuracy.
+
+#### Challenge the plans with independent spectra
+
+A flat panel can hide a shape error. Reserve a flat standard and two
+opposite slopes. Check the two plans above alongside a deliberate
+failure in which the first instrument gives excess weight to its shorter
+band. The wider shape allowance below is solely for this negative
+control. Compare every projected value with the same target and then
+compare the instruments directly. All margins are illustrative
+fractional units.
+
+``` r
+
+shifted <- hs_response_plan(nm, c(550, 650), basis, 600, goal,
+  matrix(c(.65, .35)), "A", "lens-a", "bench", "common", strrep("a", 64),
+  strrep("c", 64), max_tv = .15, response_std = .001)
+register <- function(a) {
+  hs_response_protocol(a, plan_b, a$digest, plan_b$digest,
+    "synthetic-panel", c("Flat", "Rising", "Falling"),
+    c(first = .02, second = .02, difference = .02), guard = 2)
+}
+exact <- register(plan_a)
+stress <- register(shifted)
+registrations <- c(exact$digest, stress$digest)
+```
+
+Archive each registration independently before retrieving the reserved
+spectra. For this demonstration, build the spectra on a finer grid with
+a standard uncertainty of 0.002 at each knot. The screen subtracts
+response curves before propagating shared reference uncertainty. This
+preserves the cancellation when two responses coincide. The uncertainty
+in characterizing the devices still contributes.
+
+``` r
+
+knots <- seq(500, 700, 20)
+panel <- cbind(Flat = rep(.4, 11), Rising = seq(.1, .8, length.out = 11),
+               Falling = seq(.8, .1, length.out = 11))
+u_panel <- 0 * panel + .002
+ok <- hs_response_audit(exact, registrations[1], knots, panel, u_panel)
+bad <- hs_response_audit(stress, registrations[2], knots, panel, u_panel)
+if (!ok$all_inside || bad$all_inside || ok$qualified) {
+  cli::cli_abort("The synthetic panel checks changed.")
+}
+z <- bad$results
+z$radius <- bad$guard * z$std_upper
+z$comparison <- factor(z$contrast, levels = c("first", "second", "difference"),
+                       labels = c("A minus target", "B minus target", "B minus A"))
+ggplot2::ggplot(z, ggplot2::aes(x = standard, y = bias, colour = inside)) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey65") +
+  ggplot2::geom_hline(yintercept = c(-.02, .02), linetype = "dashed") +
+  ggplot2::geom_errorbar(ggplot2::aes(ymin = bias - radius, ymax = bias + radius),
+                         width = .15) +
+  ggplot2::geom_point(size = 2.8) +
+  ggplot2::facet_wrap(~comparison) +
+  ggplot2::scale_colour_manual(values = c("FALSE" = "#9E5212", "TRUE" = "#00796B")) +
+  ggplot2::labs(x = NULL, y = "Signed bias (fraction)", colour = "Inside limits") +
+  theme_hsi()
+```
+
+![Flat reference differences lie near zero. Rising and falling standards
+reveal opposite biases in instrument A and the device contrast beyond
+the two dashed
+limits.](hyperspectR_files/figure-html/response-audit-1.png)
+
+Each bar extends twice the upper bound on standard uncertainty. Its
+width has no assigned confidence level. The shifted instrument passes on
+the flat patch. The slopes expose biases of opposite sign that would
+cancel in a mean. Every bar must fit strictly between the dashed lines.
+These are model projections. Follow them with independent paired
+acquisitions across days, preserving the original quality flags and
+registration records. See
+[`?hs_paired_assess`](https://cttir.github.io/hyperspectR/reference/hs_forward_response.md)
+for the separate paired experiment.
 
 ### Visualization
 
