@@ -36,7 +36,9 @@ reference:
     contents:
       - hs_calibrate
       - hs_reference_calibrate
+      - hs_response_weights
       - hs_response_plan
+      - hs_response_protocol
       - hs_dark_correct
       - hs_white_normalize
       - hs_fix_bad_pixels

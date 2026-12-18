@@ -107,11 +107,17 @@ response width, model residuals and repeated observations.
 ## Comparing calibrated instruments
 
 [Match calibrated bands across instruments](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd#match-calibrated-bands-across-instruments)
-with a shared response definition. `hs_response_plan()` verifies measured
+with a shared response definition. Use `hs_response_weights()` to choose
+nonnegative mixtures from the response curves alone. Inspect the optimization
+gap and residual shape. `hs_response_plan()` verifies measured
 response files, coverage and a prespecified shape tolerance. Apply the plan
 to a checked `hs_reference_calibrate()` result using `hs_response_apply()`.
 Retain missing support, original quality records and uncertainty bounds
-when comparing devices. Independent agreement testing is still required.
+when comparing devices. Reserve independent standards with
+`hs_response_protocol()` and check every band and standard with
+`hs_response_audit()`. The [worked example](https://github.com/CTTIR/hyperspectR/blob/main/vignettes/hyperspectR.Rmd#challenge-the-plans-with-independent-spectra)
+shows how a flat panel can hide disagreement. A separate paired camera
+experiment is still required.
 
 ## Corrected research semantics
 

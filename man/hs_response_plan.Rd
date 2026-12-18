@@ -70,7 +70,7 @@ values without spaces. The reader verifies both pins and exact numeric
 equality with the supplied grids and curves before normalization.
 Leave NULL for synthetic tests.}
 
-\item{x}{A plan or matched result.}
+\item{x}{A plan, matched result, \code{\link[=hs_response_protocol]{hs_response_protocol()}} or \code{\link[=hs_response_audit]{hs_response_audit()}} result.}
 
 \item{expected_digest}{Independently retained SHA-256 digest of \code{x}.}
 
