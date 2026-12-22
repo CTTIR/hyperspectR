@@ -26,7 +26,6 @@ Authors:
 \itemize{
   \item R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
   \item Vinzent Forstmeier
-  \item Simone Rothmiller
   \item Konrad Steinestel
   \item Lars Anderson
   \item Michael Hannemann
