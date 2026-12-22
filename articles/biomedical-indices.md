@@ -1,7 +1,13 @@
 # Research Spectral Indices Explained
 
+Package maintainer R. Heller ([ORCID
+0000-0001-8006-9742](https://orcid.org/0000-0001-8006-9742))
+
 ![hyperspectR logo](figures/logo.svg)![hyperspectR
 logo](figures/logo-dark.svg)
+
+The Zenodo DOI `10.5281/zenodo.21889940` is reserved for `hyperspectR`
+and will resolve after publication.
 
 [![R-CMD-check](https://github.com/CTTIR/hyperspectR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CTTIR/hyperspectR/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/CTTIR/hyperspectR/actions/workflows/pkgdown.yaml/badge.svg)](https://cttir.github.io/hyperspectR/)
